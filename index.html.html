@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الكلية — نظام إدارة المكتبات</title>
+<style>
+:root{
+  --ink:#10262f;
+  --primary:#0d5c63;
+  --primary-d:#083f45;
+  --primary-l:#12808a;
+  --gold:#c9a24a;
+  --warn:#b8621b;
+  --danger:#b3261e;
+  --ok:#1f7a3d;
+  --bg:#eef2f5;
+  --card:#ffffff;
+  --line:#d7e0e6;
+  --muted:#5d7482;
+  --soft:#f4f7f9;
+  --shadow:0 1px 2px rgba(16,38,47,.06), 0 8px 22px rgba(16,38,47,.07);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Traditional Arabic",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:15px; line-height:1.65;
+  text-align:right; padding-bottom:64px; min-height:100vh;
+}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:0}
+a{color:var(--primary); text-decoration:none}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+.num{font-variant-numeric:tabular-nums}
+
+/* ============ top bar ============ */
+.topbar{
+  background:linear-gradient(100deg,#08343b 0%,#0d5c63 55%,#127d86 100%);
+  color:#fff; display:flex; align-items:center; gap:14px;
+  padding:12px 22px; border-bottom:3px solid var(--gold);
+  position:sticky; top:0; z-index:40;
+  box-shadow:0 2px 10px rgba(8,52,59,.25);
+}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.brand-mark{
+  width:44px;height:44px;border-radius:12px;flex:0 0 auto;
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;
+}
+.brand-mark svg{width:26px;height:26px;fill:none;stroke:#f4dfae;stroke-width:1.6}
+.brand-text .t1{font-size:19px;font-weight:700;line-height:1.25}
+.brand-text .t2{font-size:12px;color:#bfe0e3;letter-spacing:.2px}
+.topbar .spacer{flex:1}
+.user-chip{
+  display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.22); border-radius:30px; padding:5px 6px 5px 14px;
+}
+.user-chip .ava{
+  width:32px;height:32px;border-radius:50%;background:#f4dfae;color:#0d4b52;
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;
+}
+.user-chip .u-name{font-size:13.5px;font-weight:700;line-height:1.2}
+.user-chip .u-role{font-size:11.5px;color:#c9e6e9;line-height:1.2}
+.btn-logout{
+  background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);
+  border-radius:9px;padding:8px 14px;font-size:13.5px;cursor:pointer;
+  display:flex;align-items:center;gap:7px;transition:.15s;
+}
+.btn-logout:hover{background:rgba(255,255,255,.14);border-color:#fff}
+.btn-logout svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8}
+
+/* ============ search bar ============ */
+.searchbar{
+  background:var(--card); border-bottom:1px solid var(--line);
+  padding:12px 22px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  position:sticky; top:71px; z-index:35;
+}
+.searchbar .lbl{font-size:13.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.search-field{
+  flex:1; min-width:260px; display:flex; align-items:center; gap:8px;
+  background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:0 12px;
+  transition:.15s;
+}
+.search-field:focus-within{border-color:var(--primary-l); background:#fff; box-shadow:0 0 0 3px rgba(18,128,138,.12)}
+.search-field svg{width:18px;height:18px;stroke:var(--muted);fill:none;stroke-width:1.8;flex:0 0 auto}
+.search-field input{
+  flex:1;border:0;background:transparent;outline:none;padding:10px 2px;font-size:14.5px;color:var(--ink);
+}
+.search-field input::placeholder{color:#93a6b0}
+
+/* ============ buttons ============ */
+.btn{
+  border:1px solid transparent;border-radius:10px;padding:9px 16px;font-size:14px;
+  font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  transition:.15s; background:#fff; color:var(--ink); white-space:nowrap;
+}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--primary-l);color:var(--primary)}
+.btn-gold{background:var(--gold);color:#3a2b06}
+.btn-gold:hover{filter:brightness(.95)}
+.btn-danger{background:#fff;border-color:#e5b3af;color:var(--danger)}
+.btn-danger:hover{background:#fdf3f2}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-ok:hover{filter:brightness(.93)}
+.btn-sm{padding:5px 11px;font-size:12.5px;border-radius:8px}
+.btn-sm svg{width:14px;height:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ============ layout ============ */
+.wrap{max-width:1320px;margin:0 auto;padding:22px}
+.page-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.page-head .titles{flex:1;min-width:220px}
+.page-head h1{font-size:23px;display:flex;align-items:center;gap:10px}
+.page-head h1 .ico-badge{
+  width:36px;height:36px;border-radius:10px;background:#e2eff0;display:flex;
+  align-items:center;justify-content:center;flex:0 0 auto;
+}
+.page-head h1 .ico-badge svg{width:20px;height:20px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.page-head .sub{font-size:13px;color:var(--muted);margin-top:3px}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ============ blocks ============ */
+.blocks{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.block{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 18px 18px; cursor:pointer; text-align:right; width:100%;
+  box-shadow:var(--shadow); transition:transform .16s, box-shadow .16s, border-color .16s;
+  display:flex;flex-direction:column;gap:12px; overflow:hidden;
+}
+.block::before{
+  content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;
+  background:var(--bcolor,var(--primary)); opacity:.9;
+}
+.block{min-height:140px;justify-content:flex-start}
+.block:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(16,38,47,.13);border-color:#c3d4dc}
+
+.block:focus-visible{outline:3px solid rgba(18,128,138,.35);outline-offset:2px}
+.block .b-ico{
+  width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:var(--bsoft,#e2eff0);
+}
+.block .b-ico svg{width:28px;height:28px;fill:none;stroke:var(--bcolor,var(--primary));stroke-width:1.7}
+.block .b-name{font-size:16.5px;font-weight:700}
+.block .b-desc{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:-4px}
+.block .kbd{
+  position:absolute;top:14px;left:14px;font-size:11px;font-weight:700;color:var(--muted);
+  background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;
+  font-family:"Segoe UI",Tahoma,sans-serif; letter-spacing:.5px;
+}
+.block{grid-column:span 3}
+.block:nth-child(n+5){grid-column:span 4}
+.dash-foot{
+  margin-top:22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  border-top:1px dashed #c9d6dd;padding-top:13px;color:#7b929d;font-size:12.5px;
+}
+.dash-foot .sep{width:1px;height:14px;background:#c9d6dd}
+.dash-foot b{color:#3c5865}
+
+/* ============ status strip ============ */
+.status-strip{
+  position:fixed;inset-inline:0;bottom:0;z-index:45;
+  background:#0b2b33;color:#dcecef;border-top:3px solid var(--gold);
+  display:flex;align-items:center;gap:8px;padding:0 22px;height:56px;
+  font-size:13.5px; flex-wrap:nowrap; overflow-x:auto;
+}
+.status-strip .st{display:flex;align-items:center;gap:9px;padding:0 18px;height:100%;white-space:nowrap}
+.status-strip .st + .st{border-inline-start:1px solid rgba(255,255,255,.14)}
+.status-strip .st svg{width:17px;height:17px;stroke:#8fc3ca;fill:none;stroke-width:1.8}
+.status-strip .st b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.status-strip .st .k{color:#9fbcc4;font-size:12.5px}
+.status-strip .st.alert b{color:#ffb4a8}
+.status-strip .st.gold b{color:#f4dfae}
+.status-strip .st .dot{width:7px;height:7px;border-radius:50%;background:#4ec98a;display:inline-block}
+
+/* ============ cards / panels ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.card + .card{margin-top:16px}
+.card-head{
+  padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(#fbfdfe,#f5f8fa);
+}
+.card-head h3{font-size:15.5px;display:flex;align-items:center;gap:8px}
+.card-head h3 svg{width:17px;height:17px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.card-head .spacer{flex:1}
+.card-body{padding:16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-loan{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+
+/* stat tiles */
+.stat{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+  display:flex;align-items:center;gap:12px;
+}
+.stat .s-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eef5f6}
+.stat .s-ico svg{width:21px;height:21px;stroke:var(--primary);fill:none;stroke-width:1.8}
+.stat .s-val{font-size:20px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat .s-lbl{font-size:12.5px;color:var(--muted)}
+.stat.warn .s-ico{background:#fdf1e7} .stat.warn .s-ico svg{stroke:var(--warn)} .stat.warn .s-val{color:var(--warn)}
+.stat.danger .s-ico{background:#fdeeec} .stat.danger .s-ico svg{stroke:var(--danger)} .stat.danger .s-val{color:var(--danger)}
+.stat.ok .s-ico{background:#eaf5ee} .stat.ok .s-ico svg{stroke:var(--ok)}
+
+/* ============ forms ============ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;font-weight:700;color:#33505c}
+.field label .req{color:var(--danger);margin-inline-start:2px}
+.field input,.field select,.field textarea{
+  border:1px solid #cfdae1;border-radius:9px;padding:9px 11px;font-size:14px;background:#fff;
+  color:var(--ink); outline:none; transition:.15s; width:100%;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--primary-l); box-shadow:0 0 0 3px rgba(18,128,138,.13);
+}
+.field input:disabled,.field input[readonly]{background:#f3f6f8;color:#5d7482}
+.field .hint{font-size:11.5px;color:var(--muted)}
+.field.invalid input,.field.invalid select{border-color:var(--danger);background:#fffafa}
+.field .err{font-size:12px;color:var(--danger);font-weight:700;display:none}
+.field.invalid .err{display:block}
+.form-actions{display:flex;gap:9px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
+.inline-form{display:flex;gap:9px;align-items:flex-end;flex-wrap:wrap}
+.inline-form .field{min-width:150px}
+
+/* ============ tables ============ */
+.table-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tbl th{
+  background:#f2f7f8;color:#3c5865;font-size:12.5px;font-weight:700;text-align:right;
+  padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.tbl td{padding:10px 12px;border-bottom:1px solid #eaf0f3;vertical-align:middle}
+table.tbl tbody tr:nth-child(even){background:#fbfcfd}
+table.tbl tbody tr:hover{background:#f4fafb}
+table.tbl tbody tr.clickable{cursor:pointer}
+table.tbl tbody tr:last-child td{border-bottom:0}
+table.tbl .empty td{text-align:center;color:var(--muted);padding:26px 10px}
+.t-main{font-weight:700}
+.t-sub{font-size:11.5px;color:var(--muted)}
+.nowrap{white-space:nowrap}
+
+/* pills */
+.pill{
+  display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 10px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.pill.ok{background:#eaf5ee;color:#1f7a3d;border-color:#c6e3d0}
+.pill.info{background:#e8f2f4;color:#0d5c63;border-color:#c3dde1}
+.pill.warn{background:#fdf1e7;color:#a85714;border-color:#f2d5ba}
+.pill.danger{background:#fdeeec;color:#9c211a;border-color:#f3c6c1}
+.pill.muted{background:#eef2f5;color:#5d7482;border-color:#dbe3e9}
+.pill.gold{background:#fbf3dd;color:#8a6a16;border-color:#eeddb0}
+
+/* ============ nav / breadcrumb ============ */
+.crumbs{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--primary);cursor:pointer}
+.crumbs svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+.mini-search{
+  display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
+  border-radius:9px;padding:0 10px;min-width:230px;
+}
+.mini-search svg{width:16px;height:16px;flex:0 0 auto;stroke:var(--muted);fill:none;stroke-width:1.8}
+.mini-search input{border:0;outline:none;padding:8px 0;font-size:13.5px;background:transparent;width:100%}
+input[list]::-webkit-calendar-picker-indicator{display:none !important;opacity:0}
+input::-webkit-search-cancel-button{display:none}
+.toolbar select{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;background:#fff;color:var(--ink)}
+
+/* ============ modal ============ */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,32,39,.55);z-index:80;display:none;
+  align-items:flex-start;justify-content:center;padding:34px 16px;overflow:auto;
+}
+.overlay.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px;width:100%;max-width:720px;box-shadow:0 24px 60px rgba(0,0,0,.3);
+  overflow:hidden; animation:pop .18s ease-out;
+}
+.modal.narrow{max-width:480px}
+.modal.wide{max-width:900px}
+@keyframes pop{from{transform:translateY(10px);opacity:.6}to{transform:none;opacity:1}}
+.modal-head{
+  padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;
+  background:linear-gradient(100deg,#0d5c63,#127d86);color:#fff;
+}
+.modal-head h3{font-size:16px;flex:1}
+.modal-head .x{
+  background:rgba(255,255,255,.14);border:0;color:#fff;width:30px;height:30px;border-radius:8px;
+  cursor:pointer;font-size:18px;line-height:1;
+}
+.modal-head .x:hover{background:rgba(255,255,255,.28)}
+.modal-body{padding:18px;max-height:calc(100vh - 220px);overflow:auto}
+.modal-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;gap:9px;justify-content:flex-start;background:#fafcfd}
+
+/* toast */
+#toasts{position:fixed;bottom:74px;inset-inline:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:90;pointer-events:none}
+.toast{
+  background:#12323c;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.28); animation:tin .2s ease-out; max-width:90vw;
+  border-inline-start:4px solid #4ec98a;
+}
+.toast.err{border-inline-start-color:#ff7b6b;background:#3a1b18}
+.toast.warn{border-inline-start-color:#f0b34a;background:#3a2c12}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* alert box inside screens */
+.alert{
+  border-radius:10px;padding:11px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;
+  border:1px solid; margin-bottom:12px;
+}
+.alert svg{width:18px;height:18px;flex:0 0 auto;margin-top:2px;fill:none;stroke-width:1.9}
+.alert.danger{background:#fdf1f0;border-color:#f0c4bf;color:#8e1f18}
+.alert.danger svg{stroke:#b3261e}
+.alert.warn{background:#fdf6ec;border-color:#f0d9b8;color:#8a5410}
+.alert.warn svg{stroke:#b8621b}
+.alert.ok{background:#eef7f1;border-color:#c8e2d1;color:#1c6b37}
+.alert.ok svg{stroke:#1f7a3d}
+.alert.info{background:#eef6f7;border-color:#c9e0e3;color:#0b4f56}
+.alert.info svg{stroke:#0d5c63}
+
+/* loan screen */
+.scan-panel .barcode-input{
+  font-size:19px;letter-spacing:2px;font-weight:700;padding:12px 14px;border-radius:10px;
+  border:2px dashed #b9cbd4;background:#f8fbfc;text-align:center;font-family:"Courier New",monospace;
+}
+.scan-panel .barcode-input:focus{border-style:solid;border-color:var(--primary-l);background:#fff}
+.scan-panel .barcode-input.hit{border-color:#4ec98a;background:#f2fbf6}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;font-weight:700}
+.kv dd.mono{font-family:"Courier New",monospace;letter-spacing:.6px}
+.due-box{
+  background:linear-gradient(100deg,#eef7f8,#f7fbfb);border:1px solid #cbe0e3;border-radius:11px;
+  padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.due-box .d-val{font-size:19px;font-weight:700;color:var(--primary-d);font-variant-numeric:tabular-nums}
+.due-box .d-note{font-size:11.5px;color:var(--muted)}
+.empty-slot{
+  border:2px dashed #d6e2e8;border-radius:11px;padding:18px;text-align:center;color:#8aa0ab;font-size:13px;
+}
+
+/* reports */
+.report-layout{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.report-menu{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.report-menu button{
+  width:100%;text-align:right;background:#fff;border:0;border-bottom:1px solid #eef2f5;padding:12px 15px;
+  font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:9px;color:var(--ink);transition:.13s;
+}
+.report-menu button:hover{background:#f6fafb}
+.report-menu button.active{background:#e8f2f4;color:var(--primary-d);font-weight:700;box-shadow:inset 4px 0 0 var(--primary)}
+.report-menu button svg{width:16px;height:16px;stroke:var(--primary);fill:none;stroke-width:1.8;flex:0 0 auto}
+.report-sheet{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px}
+.report-head{display:flex;align-items:flex-start;gap:14px;border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:12px}
+.report-head .logo{width:46px;height:46px;border-radius:11px;background:#e8f2f4;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.report-head .logo svg{width:26px;height:26px;stroke:var(--primary);fill:none;stroke-width:1.7}
+.report-head .rh-main{flex:1}
+.report-head .rh-main .org{font-size:13px;color:var(--muted)}
+.report-head .rh-main .rname{font-size:19px;font-weight:700;line-height:1.35}
+.report-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:#3c5865;background:#f6fafb;border:1px solid #e3ecf0;border-radius:9px;padding:8px 13px;margin-bottom:13px}
+.report-meta b{color:var(--ink)}
+.report-totals{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px;padding:11px 14px;background:#f6fafb;border:1px solid #e3ecf0;border-radius:9px;font-size:13px}
+.report-totals b{font-size:15px;color:var(--primary-d)}
+.report-foot{margin-top:16px;padding-top:11px;border-top:1px dashed #c9d6dd;display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.report-foot .sig{margin-inline-start:auto}
+
+/* login */
+#login-screen{
+  position:fixed;inset:0;z-index:120;background:linear-gradient(140deg,#08343b,#0d5c63 60%,#127d86);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#login-screen.open{display:flex}
+.login-card{background:#fff;border-radius:18px;width:100%;max-width:400px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-card .lm{width:54px;height:54px;border-radius:14px;background:#e8f2f4;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-card .lm svg{width:30px;height:30px;stroke:var(--primary);fill:none;stroke-width:1.7}
+.login-card h2{text-align:center;font-size:19px;margin-bottom:4px}
+.login-card p{text-align:center;color:var(--muted);font-size:12.5px;margin:0 0 18px}
+
+/* utility */
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.flex{display:flex;gap:10px;align-items:center}
+.flex-wrap{flex-wrap:wrap}
+.right{margin-inline-start:auto}
+.hidden{display:none !important}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.section-title{font-size:13px;font-weight:700;color:var(--primary-d);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.section-title::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--gold)}
+.barcode-strip{
+  display:flex;align-items:center;gap:4px;height:34px;margin-top:5px;
+}
+.barcode-strip span{display:block;height:100%;background:#10262f}
+.barcode-txt{font-family:"Courier New",monospace;letter-spacing:3px;font-size:12.5px;text-align:center}
+
+@media (max-width:1080px){
+  .blocks{grid-template-columns:repeat(2,1fr)}
+  .block,.block:nth-child(n+5){grid-column:span 1}
+  .grid2,.grid3,.grid-loan{grid-template-columns:1fr}
+  .report-layout{grid-template-columns:1fr}
+  .report-menu{display:flex;overflow-x:auto}
+  .report-menu button{white-space:nowrap;border-bottom:0;border-inline-end:1px solid #eef2f5;box-shadow:none !important}
+}
+@media (max-width:640px){
+  .blocks{grid-template-columns:1fr}
+  .block,.block:nth-child(n+5){grid-column:span 1}
+  .wrap{padding:14px}
+  .topbar{padding:10px 14px;gap:8px}
+  .brand-text .t1{font-size:15px}
+  .brand-text .t2{display:none}
+  .searchbar{padding:10px 14px;top:65px}
+  .form-grid{grid-template-columns:1fr}
+  .status-strip{height:auto;padding:6px 12px;gap:0;font-size:12px}
+  .status-strip .st{padding:3px 10px}
+}
+
+/* print */
+@media print{
+  body{background:#fff;padding:0}
+  .topbar,.searchbar,.status-strip,.toolbar,.page-head,.report-menu,.crumbs,#toasts,.no-print,.modal-foot{display:none !important}
+  .wrap{padding:0;max-width:none}
+  .report-sheet{border:0;box-shadow:none;padding:0}
+  .card{box-shadow:none;border-color:#ccc}
+  .modal{box-shadow:none}
+  .overlay.open{position:static;background:#fff;padding:0;display:block}
+  .modal{max-width:none}
+  .modal-head{background:#fff;color:#000;border-bottom:1px solid #000}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-4 3.7-6.2 7.5-6.2s6.9 2.2 7.5 6.2"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 6.5C10.4 5.1 8.2 4.4 5 4.4c-.6 0-1 .4-1 1v11.2c0 .6.4 1 1 1 3.2 0 5.4.7 7 2.1 1.6-1.4 3.8-2.1 7-2.1.6 0 1-.4 1-1V5.4c0-.6-.4-1-1-1-3.2 0-5.4.7-7 2.1Z"/>
+    <path d="M12 6.5v13.2"/>
+  </symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/>
+  </symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.2"/><path d="M14.4 9.2c-.5-.9-1.4-1.4-2.4-1.4-1.4 0-2.4.8-2.4 2 0 1.3 1 1.8 2.4 2.1 1.5.3 2.6.8 2.6 2.1 0 1.3-1.1 2.1-2.6 2.1-1.1 0-2-.5-2.5-1.4"/>
+    <path d="M12 6.2v11.6"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.9"/>
+  </symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h16"/><rect x="5.5" y="11" width="3.2" height="6"/><rect x="10.4" y="6.5" width="3.2" height="10.5"/><rect x="15.3" y="9" width="3.2" height="8"/>
+  </symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 14.5a7.6 7.6 0 0 0 0-5l1.3-1.9-2.3-2.3-1.9 1.3a7.6 7.6 0 0 0-5 0L9.6 5.3 7.3 7.6l1.3 1.9a7.6 7.6 0 0 0 0 5l-1.3 1.9 2.3 2.3 1.9-1.3a7.6 7.6 0 0 0 5 0l1.9 1.3 2.3-2.3-1.3-1.9Z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.4 15.4 20 20"/>
+  </symbol>
+  <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M9 8 5 12l4 4"/><path d="M5 12h9"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m5 12.5 4.5 4.5L19 7"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M6 6l12 12M18 6 6 18"/>
+  </symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4.5 21 19H3l9-14.5Z"/><path d="M12 10v4.2"/><path d="M12 16.8v.2"/>
+  </symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2"/><path d="M12 7.8v.2"/>
+  </symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 9.6h18"/><path d="M6.5 14.2h4"/>
+  </symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 4v10"/><path d="m8 10.5 4 4 4-4"/><path d="M5 19h14"/>
+  </symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.6v3.9h-3.9"/>
+  </symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>
+  </symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+    <circle cx="12" cy="12" r="8.2"/><path d="m6.4 17.6 11.2-11.2"/>
+  </symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m14 6-6 6 6 6"/>
+  </symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/>
+  </symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4h11l3 3v13H5z"/><path d="M8.5 4v5h7V4"/><rect x="8" y="13" width="8" height="7"/>
+  </symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2.8 12S6 6.5 12 6.5 21.2 12 21.2 12 18 17.5 12 17.5 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.6"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2.5H4.5L6 16Z"/><path d="M10 19.5a2 2 0 0 0 4 0"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+    <path d="M9 7h10M9 12h10M9 17h10"/><circle cx="5" cy="7" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="17" r="1.1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 12H5"/><path d="m10 7-5 5 5 5"/>
+  </symbol>
+</svg>
+
+<!-- ================= TOP BAR ================= -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg><use href="#i-book"/></svg>
+    </div>
+    <div class="brand-text">
+      <div class="t1">مكتبة الكلية — نظام إدارة المكتبات</div>
+      <div class="t2">Library Management System — العام الجامعي ٢٠٢٦ / ٢٠٢٧</div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="user-chip">
+    <div class="ava" id="user-ava">س</div>
+    <div>
+      <div class="u-name" id="user-name">سارة محمود</div>
+      <div class="u-role" id="user-role">موظف الإعارة</div>
+    </div>
+  </div>
+  <button class="btn-logout" onclick="logout()" title="خروج من النظام">
+    <svg><use href="#i-logout"/></svg>
+    <span>خروج</span>
+  </button>
+</header>
+
+<!-- ================= QUICK SEARCH ================= -->
+<div class="searchbar" id="quickbar">
+  <span class="lbl">بحث سريع:</span>
+  <div class="search-field">
+    <svg><use href="#i-search"/></svg>
+    <input id="quick-search" type="search" placeholder="العنوان / المؤلف / الباركود ........................" autocomplete="off">
+  </div>
+  <button class="btn btn-primary" onclick="runQuickSearch()">بحث</button>
+  <button class="btn btn-ghost" onclick="openAdvancedSearch()">بحث متقدم</button>
+</div>
+
+<!-- ================= VIEW ================= -->
+<main id="view" class="wrap"></main>
+
+<!-- ================= STATUS STRIP ================= -->
+<footer class="status-strip">
+  <div class="st"><svg><use href="#i-cal"/></svg><span class="k">اليوم:</span> <b id="st-date">—</b></div>
+  <div class="st"><svg><use href="#i-swap"/></svg><span class="k">الإعارات المفتوحة:</span> <b id="st-open">0</b></div>
+  <div class="st alert"><svg><use href="#i-warn"/></svg><span class="k">المتأخرون:</span> <b id="st-over">0</b></div>
+  <div class="st gold"><svg><use href="#i-coin"/></svg><span class="k">غرامات غير مسددة:</span> <b id="st-fines">0</b></div>
+  <div class="st right"><span class="dot"></span><span class="k" id="st-clock">النظام يعمل</span></div>
+</footer>
+
+<!-- ================= MODAL / TOASTS ================= -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">عنوان</h3>
+      <button class="x" onclick="closeModal()" title="إغلاق">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="lm"><svg><use href="#i-book"/></svg></div>
+    <h2>نظام إدارة المكتبات</h2>
+    <p>مكتبة الكلية — الدخول إلى النظام</p>
+    <div class="field">
+      <label>المستخدم</label>
+      <select id="login-user"></select>
+    </div>
+    <div class="field mt12">
+      <label>كلمة المرور</label>
+      <input id="login-pass" type="password" value="library2026" placeholder="كلمة المرور">
+    </div>
+    <div class="mt16"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">دخول</button>
+    <p class="small muted mt12" style="text-align:center">كلمة المرور التجريبية: library2026</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   نظام إدارة المكتبات — مكتبة الكلية
+   ملف واحد مستقل يعمل دون إنترنت (لا ملفات خارجية ولا خطوط ولا صور)
+   ============================================================ */
+
+/* ------------------------- القواعد الثابتة ------------------------- */
+const RULES = {
+  loanDays: 14,
+  renewDays: 7,
+  maxRenew: 1,
+  finePerDay: 5,
+  resHours: 48,
+  suspendFine: 100,
+  suspendOverdueDays: 30,
+  maxLoans: { 'طالب': 3, 'هيئة تدريس': 10, 'موظف': 2, 'خارجي': 1 }
+};
+const MEMBER_TYPES = ['طالب', 'هيئة تدريس', 'موظف', 'خارجي'];
+const COPY_STATUS = ['متاحة', 'معارة', 'محجوزة', 'تالفة', 'مفقودة'];
+const LANG = ['عربي', 'إنجليزي', 'فرنسي'];
+
+/* ------------------------- أدوات التاريخ ------------------------- */
+const DAY = 86400000;
+const AR_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function todayISO() { return iso(new Date()); }
+function parseISO(s) { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n) { const d = parseISO(s); d.setDate(d.getDate() + n); return iso(d); }
+function diffDays(a, b) { return Math.round((parseISO(b) - parseISO(a)) / DAY); }
+function fmtDate(s) { return s ? String(s).replace(/-/g, '/') : '—'; }
+function weekdayAr(s) { return AR_DAYS[parseISO(s).getDay()]; }
+function money(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US') + ' ج.م'; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function pad6(n) { return String(n).padStart(6, '0'); }
+
+/* ------------------------- البيانات التجريبية ------------------------- */
+function seed() {
+  const T = todayISO();
+  const st = {
+    members: [], books: [], copies: [], loans: [], fines: [], reservations: [],
+    authors: [], categories: [], publishers: [], users: [], audit: [],
+    seq: { book: 0, copy: 0, loan: 0, fine: 0, res: 0, member: 460, author: 0 }
+  };
+
+  st.categories = [
+    { id: 1, name: 'حاسب آلي' }, { id: 2, name: 'علوم' }, { id: 3, name: 'أدب' },
+    { id: 4, name: 'تاريخ' }, { id: 5, name: 'تربية' }, { id: 6, name: 'إدارة' }
+  ];
+  st.publishers = [
+    { id: 1, name: 'دار المعارف', city: 'القاهرة' },
+    { id: 2, name: 'مكتبة الأنجلو المصرية', city: 'القاهرة' },
+    { id: 3, name: 'دار الشروق', city: 'القاهرة' },
+    { id: 4, name: 'دار النهضة العربية', city: 'بيروت' },
+    { id: 5, name: 'الهيئة المصرية العامة للكتاب', city: 'القاهرة' },
+    { id: 6, name: 'دار الفكر العربي', city: 'القاهرة' }
+  ];
+  const authorNames = ['علي عبد الفتاح', 'منى الشاذلي', 'أحمد زكي بدوي', 'هشام قنديل', 'سلمى درويش',
+    'محمود أمين العالم', 'نبيل فاروق', 'سمير أمين', 'ليلى أبو زيد', 'جابر عصفور',
+    'فتحي غانم', 'زينب عبد العزيز'];
+  st.authors = authorNames.map((n, i) => ({ id: i + 1, name: n }));
+  st.seq.author = authorNames.length;
+
+  const bookRows = [
+    ['أساسيات تحليل وتصميم النظم', 'الطبعة الثانية', '9789770012345', [1], 1, 1, 2024, 'عربي', '005.1', 3],
+    ['مقدمة في قواعد البيانات', 'النماذج والاستعلامات', '9789770023456', [2], 1, 2, 2023, 'عربي', '005.7', 2],
+    ['مقدمة في الذكاء الاصطناعي', 'تعلّم الآلة وتطبيقاته', '9789770034567', [3], 1, 2, 2025, 'عربي', '006.3', 2],
+    ['شبكات الحاسب والإنترنت', 'من الطبقة المادية إلى التطبيقات', '9789770045678', [4], 1, 3, 2022, 'عربي', '004.6', 1],
+    ['برمجة بايثون للمبتدئين', 'أمثلة وتمارين محلولة', '9789770056789', [5], 1, 1, 2024, 'عربي', '005.13', 3],
+    ['الفيزياء العامة', 'الميكانيكا والحرارة', '9789770067890', [6], 2, 5, 2021, 'عربي', '530', 2],
+    ['الكيمياء العضوية', 'المركبات والتفاعلات', '9789770078901', [7], 2, 4, 2020, 'عربي', '547', 1],
+    ['أساسيات علم الأحياء', 'الخلية والوراثة', '9789770089012', [8], 2, 2, 2023, 'عربي', '570', 2],
+    ['الرياضيات المتقطعة', 'المجموعات والعلاقات', '9789770090123', [9], 2, 1, 2022, 'عربي', '511.1', 2],
+    ['تاريخ مصر الحديث', 'من محمد علي إلى ثورة ١٩١٩', '9789770101234', [10], 4, 3, 2019, 'عربي', '962', 3],
+    ['الحضارة الإسلامية في العصور الوسطى', 'الفكر والعمران', '9789770112345', [11], 4, 4, 2018, 'عربي', '909', 2],
+    ['تاريخ الفنون الجميلة', 'من الكهوف إلى الحداثة', '9789770123456', [12], 4, 6, 2021, 'عربي', '709', 1],
+    ['الأدب العربي الحديث', 'قضايا واتجاهات', '9789770134567', [11], 3, 3, 2020, 'عربي', '892.7', 3],
+    ['ديوان المتنبي', 'شرح العكبري', '9789770145678', [1], 3, 5, 2017, 'عربي', '892.71', 2],
+    ['النقد الأدبي المعاصر', 'مناهج ونماذج', '9789770156789', [10], 3, 2, 2022, 'عربي', '801.95', 1],
+    ['علم النفس التربوي', 'التعلم ونظرياته', '9789770167890', [6], 5, 1, 2023, 'عربي', '370.15', 2],
+    ['صعوبات التعلم وطرق علاجها', 'دليل عملي للمعلم', '9789770178901', [3], 5, 6, 2024, 'عربي', '371.9', 2],
+    ['الإدارة العامة الحديثة', 'النظريات والتطبيقات', '9789770189012', [8], 6, 2, 2021, 'عربي', '350', 1],
+    ['إدارة المشروعات', 'التخطيط والتنفيذ والمتابعة', '9789770190123', [4], 6, 4, 2022, 'عربي', '658.4', 2],
+    ['مناهج البحث العلمي', 'خطوات البحث وإعداد التقارير', '9789770201234', [9], 5, 5, 2025, 'عربي', '001.42', 2]
+  ];
+
+  const bookCopies = [];
+  bookRows.forEach((r, i) => {
+    const b = {
+      id: i + 1, title: r[0], subtitle: r[1], isbn: r[2], authorIds: r[3],
+      categoryId: r[4], publisherId: r[5], year: r[6], language: r[7], shelf: r[8], notes: ''
+    };
+    st.books.push(b);
+    st.seq.book = b.id;
+    const ids = [];
+    for (let k = 0; k < r[9]; k++) {
+      st.seq.copy++;
+      const c = { id: st.seq.copy, bookId: b.id, barcode: 'CP-' + pad6(st.seq.copy), status: 'متاحة', shelf: r[8] };
+      st.copies.push(c); ids.push(c.id);
+    }
+    bookCopies.push(ids);
+  });
+
+  const memRows = [
+    ['2026-0451', 'محمد أحمد علي حسن', '29801150102345', 'طالب', '01012345678', 'mohamed.ahmed@std.edu.eg', 'نشط', -400],
+    ['2026-0452', 'سارة إبراهيم حسن', '30105200103456', 'طالب', '01123456789', 'sara.ibrahim@std.edu.eg', 'نشط', -320],
+    ['2026-0453', 'فاطمة محمود السيد', '30009250104567', 'طالب', '01234567890', 'fatma.mahmoud@std.edu.eg', 'نشط', -260],
+    ['2026-0454', 'عمر خالد عبد الرحمن', '29912300105678', 'طالب', '01098765432', 'omar.khaled@std.edu.eg', 'نشط', -210],
+    ['2026-0455', 'أحمد سمير فؤاد', '28504100106789', 'هيئة تدريس', '01011122233', 'a.samir@fac.edu.eg', 'نشط', -700],
+    ['2026-0456', 'هالة مصطفى كامل', '28706200107890', 'هيئة تدريس', '01122233344', 'h.mostafa@fac.edu.eg', 'نشط', -640],
+    ['2026-0457', 'ياسر عبد الله محمد', '29203150108901', 'موظف', '01233344455', 'yasser.a@fac.edu.eg', 'نشط', -500],
+    ['2026-0458', 'نهى صلاح الدين', '29508050109012', 'موظف', '01044455566', 'noha.s@fac.edu.eg', 'نشط', -430],
+    ['2026-0459', 'كريم وليد أنور', '29611050110123', 'خارجي', '01155566677', 'karim.w@mail.com', 'نشط', -150],
+    ['2026-0460', 'منى عاطف شعبان', '30202100111234', 'طالب', '01266677788', 'mona.atef@std.edu.eg', 'نشط', -300]
+  ];
+  st.members = memRows.map(r => ({
+    id: r[0], name: r[1], nationalId: r[2], type: r[3], phone: r[4], email: r[5],
+    joinDate: addDays(T, r[7]), expiryDate: addDays(T, r[7] + 730), status: r[6],
+    maxLoans: RULES.maxLoans[r[3]]
+  }));
+
+  st.users = [
+    { id: 1, name: 'سارة محمود', role: 'موظف إعارة', status: 'نشط', lastLogin: T },
+    { id: 2, name: 'أحمد فتحي', role: 'موظف فهرسة', status: 'نشط', lastLogin: addDays(T, -1) },
+    { id: 3, name: 'د. هدى كمال', role: 'مدير المكتبة', status: 'نشط', lastLogin: addDays(T, -2) },
+    { id: 4, name: 'محمود سيد', role: 'مسؤول النظام', status: 'نشط', lastLogin: addDays(T, -1) },
+    { id: 5, name: 'ياسمين علي', role: 'موظف إعارة', status: 'معطل', lastLogin: addDays(T, -40) }
+  ];
+
+  function copyId(bIdx, k) { return bookCopies[bIdx][k]; }
+  function pushLoan(cid, mid, loanOff, status, renew) {
+    st.seq.loan++;
+    const loanDate = addDays(T, loanOff);
+    const due = addDays(loanDate, RULES.loanDays);
+    const l = {
+      id: st.seq.loan, copyId: cid, memberId: mid, userId: 1,
+      loanDate: loanDate, dueDate: due, returnDate: null,
+      status: status || 'معارة', renewCount: renew || 0, lastRenewDate: renew ? addDays(T, -2) : null
+    };
+    st.loans.push(l);
+    const c = st.copies.find(x => x.id === cid); if (c) c.status = 'معارة';
+    return l;
+  }
+  function pushClosed(cid, mid, loanOff, retOff) {
+    st.seq.loan++;
+    const loanDate = addDays(T, loanOff);
+    const due = addDays(loanDate, RULES.loanDays);
+    const ret = addDays(T, retOff);
+    const l = {
+      id: st.seq.loan, copyId: cid, memberId: mid, userId: 1,
+      loanDate: loanDate, dueDate: due, returnDate: ret,
+      status: 'مرتجعة', renewCount: 0, lastRenewDate: null
+    };
+    st.loans.push(l);
+    const late = diffDays(due, ret);
+    if (late > 0) {
+      st.seq.fine++;
+      st.fines.push({
+        id: st.seq.fine, loanId: l.id, amount: late * RULES.finePerDay, reason: 'تأخير',
+        payStatus: mid === '2026-0453' || mid === '2026-0454' ? 'مسددة' : 'غير مسددة',
+        payDate: mid === '2026-0453' || mid === '2026-0454' ? addDays(T, -39) : null
+      });
+    }
+    return l;
+  }
+
+  /* إعارات مفتوحة */
+  pushLoan(copyId(0, 0), '2026-0451', -10, 'معارة');
+  pushLoan(copyId(2, 0), '2026-0452', -20, 'متأخرة');
+  pushLoan(copyId(4, 0), '2026-0455', -3, 'معارة');
+  pushLoan(copyId(7, 0), '2026-0457', -16, 'متأخرة');
+  pushLoan(copyId(9, 0), '2026-0460', -50, 'متأخرة');
+  pushLoan(copyId(12, 0), '2026-0453', -1, 'معارة');
+  pushLoan(copyId(15, 0), '2026-0456', -12, 'مجدد', 1);
+  pushLoan(copyId(17, 0), '2026-0454', -25, 'متأخرة');
+  pushLoan(copyId(0, 2), '2026-0459', -2, 'معارة');
+  pushLoan(copyId(18, 0), '2026-0451', -5, 'معارة');
+  pushLoan(copyId(6, 0), '2026-0456', -8, 'معارة');
+  pushLoan(copyId(11, 0), '2026-0455', -6, 'معارة');
+
+  /* إعارات مغلقة (بعضها بغرامة) */
+  pushClosed(copyId(1, 0), '2026-0451', -45, -25);
+  pushClosed(copyId(5, 0), '2026-0453', -60, -40);
+  pushClosed(copyId(10, 0), '2026-0458', -50, -30);
+  pushClosed(copyId(13, 0), '2026-0454', -70, -50);
+  pushClosed(copyId(4, 1), '2026-0452', -35, -14);
+
+  /* حجوزات */
+  st.seq.res = 4;
+  st.reservations = [
+    { id: 1, bookId: 7, memberId: '2026-0453', resDate: addDays(T, -2), status: 'في الانتظار', notifiedAt: null, expiresAt: null },
+    { id: 2, bookId: 7, memberId: '2026-0452', resDate: addDays(T, -1), status: 'في الانتظار', notifiedAt: null, expiresAt: null },
+    { id: 3, bookId: 12, memberId: '2026-0458', resDate: addDays(T, -3), status: 'في الانتظار', notifiedAt: null, expiresAt: null },
+    { id: 4, bookId: 3, memberId: '2026-0454', resDate: addDays(T, -5), status: 'ملغى', notifiedAt: null, expiresAt: null }
+  ];
+
+  st.audit = [
+    { t: addDays(T, -1) + ' 09:12', user: 'سارة محمود', act: 'إعارة نسخة CP-000025 للعضو 2026-0453' },
+    { t: addDays(T, -1) + ' 10:40', user: 'أحمد فتحي', act: 'تسجيل كتاب جديد: مناهج البحث العلمي' },
+    { t: T + ' 08:55', user: 'سارة محمود', act: 'تحصيل غرامة رقم 2 بقيمة 30 ج.م' }
+  ];
+  return st;
+}
+
+/* ------------------------- الحالة ------------------------- */
+const STORE_KEY = 'lms_shrouk_v1';
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.members && s.books && s.copies && s.loans) return s;
+    }
+  } catch (e) { /* التخزين المحلي غير متاح — يعمل النظام في الذاكرة */ }
+  return seed();
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { }
+}
+function resetData() {
+  state = seed(); save(); refreshStrip(); navigate('#/');
+  toast('تمت إعادة تعيين البيانات التجريبية');
+}
+
+/* ------------------------- الدوال الحسابية ------------------------- */
+const byId = (arr, id) => arr.find(x => String(x.id) === String(id));
+const memberById = id => byId(state.members, id);
+const bookById = id => byId(state.books, id);
+const copyById = id => byId(state.copies, id);
+const copyByBarcode = bc => state.copies.find(c => String(c.barcode).toUpperCase() === String(bc).trim().toUpperCase());
+const openLoans = () => state.loans.filter(l => !l.returnDate);
+const isOverdue = l => !l.returnDate && l.dueDate < todayISO();
+const overdueDays = l => Math.max(0, diffDays(l.dueDate, todayISO()));
+const accruingFine = l => (isOverdue(l) ? overdueDays(l) * RULES.finePerDay : 0);
+const loanOfCopy = cid => state.loans.find(l => l.copyId === cid && !l.returnDate);
+const memberLoans = mid => state.loans.filter(l => l.memberId === mid && !l.returnDate);
+const memberUnpaid = mid => state.fines.filter(f => {
+  const l = byId(state.loans, f.loanId); return l && l.memberId === mid && f.payStatus === 'غير مسددة';
+}).reduce((s, f) => s + f.amount, 0);
+const memberPaid = mid => state.fines.filter(f => {
+  const l = byId(state.loans, f.loanId); return l && l.memberId === mid && f.payStatus === 'مسددة';
+}).reduce((s, f) => s + f.amount, 0);
+const maxOverdueOfMember = mid => memberLoans(mid).reduce((m, l) => Math.max(m, overdueDays(l)), 0);
+function memberStatus(m) {
+  if (!m) return '—';
+  if (m.expiryDate < todayISO()) return 'منتهٍ';
+  if (m.status === 'موقوف') return 'موقوف';
+  if (memberUnpaid(m.id) > RULES.suspendFine) return 'موقوف';
+  if (maxOverdueOfMember(m.id) > RULES.suspendOverdueDays) return 'موقوف';
+  return 'نشط';
+}
+function suspendReason(m) {
+  if (m.expiryDate < todayISO()) return 'انتهت صلاحية العضوية بتاريخ ' + fmtDate(m.expiryDate);
+  if (m.status === 'موقوف') return 'العضوية موقوفة بقرار إداري';
+  if (memberUnpaid(m.id) > RULES.suspendFine) return 'تجاوز الغرامات غير المسددة حد ' + RULES.suspendFine + ' ج.م (' + money(memberUnpaid(m.id)) + ')';
+  if (maxOverdueOfMember(m.id) > RULES.suspendOverdueDays) return 'تأخير يتجاوز ' + RULES.suspendOverdueDays + ' يومًا (' + maxOverdueOfMember(m.id) + ' يومًا)';
+  return '';
+}
+const bookCopies = bid => state.copies.filter(c => c.bookId === Number(bid));
+const availableCopies = bid => bookCopies(bid).filter(c => c.status === 'متاحة');
+const bookAuthorNames = b => (b.authorIds || []).map(id => (byId(state.authors, id) || {}).name).filter(Boolean).join('، ') || '—';
+const catName = id => (byId(state.categories, id) || {}).name || '—';
+const pubName = id => (byId(state.publishers, id) || {}).name || '—';
+const activeRes = bid => state.reservations.filter(r => r.bookId === Number(bid) && (r.status === 'في الانتظار' || r.status === 'متاح للاستلام'));
+const unpaidFinesTotal = () => state.fines.filter(f => f.payStatus === 'غير مسددة').reduce((s, f) => s + f.amount, 0);
+const paidFinesTotal = () => state.fines.filter(f => f.payStatus === 'مسددة').reduce((s, f) => s + f.amount, 0);
+const accruingTotal = () => openLoans().reduce((s, l) => s + accruingFine(l), 0);
+
+/* شريط الحالة السفلي */
+function refreshStrip() {
+  const t = todayISO();
+  document.getElementById('st-date').textContent = weekdayAr(t) + ' ' + fmtDate(t);
+  document.getElementById('st-open').textContent = openLoans().length;
+  document.getElementById('st-over').textContent = openLoans().filter(isOverdue).length;
+  document.getElementById('st-fines').textContent = money(unpaidFinesTotal());
+}
+
+/* ------------------------- إشعارات ------------------------- */
+function toast(msg, type) {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 3200);
+  setTimeout(() => el.remove(), 3600);
+}
+
+/* ------------------------- نافذة ------------------------- */
+function openModal(title, bodyHtml, footHtml, size) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-foot').innerHTML = footHtml || '';
+  const m = document.getElementById('modal');
+  m.className = 'modal' + (size ? ' ' + size : '');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+/* ============================================================
+   التوجيه بين الشاشات
+   ============================================================ */
+function navigate(hash) {
+  if (location.hash === hash) { render(); }
+  else { location.hash = hash; }
+}
+window.addEventListener('hashchange', render);
+
+function render() {
+  expireReservations();
+  refreshStrip();
+  const h = (location.hash || '#/').replace(/^#/, '').replace(/^\/+/, '');
+  const view = document.getElementById('view');
+  const parts = h.split('/');
+  const root = parts[0] || '';
+  if (root === '' || root === 'dashboard') view.innerHTML = viewDashboard();
+  else if (root === 'members') view.innerHTML = viewMembers();
+  else if (root === 'member') view.innerHTML = viewMember(parts[1]);
+  else if (root === 'catalog') view.innerHTML = viewCatalog();
+  else if (root === 'book') view.innerHTML = viewBook(parts[1]);
+  else if (root === 'circulation') view.innerHTML = viewCirculation();
+  else if (root === 'fines') view.innerHTML = viewFines();
+  else if (root === 'reservations') view.innerHTML = viewReservations();
+  else if (root === 'reports') view.innerHTML = viewReports(parts[1] || 'late');
+  else if (root === 'settings') view.innerHTML = viewSettings();
+  else if (root === 'search') view.innerHTML = viewSearch();
+  else view.innerHTML = viewDashboard();
+  window.scrollTo(0, 0);
+  if (root === 'circulation') focusScan();
+}
+
+/* ------------------------- عناصر مشتركة ------------------------- */
+function crumbs(items) {
+  return '<div class="crumbs"><a onclick="navigate(\'#/\')">الواجهة الرئيسية</a>' +
+    items.map(i => '<svg><use href="#i-chev"/></svg>' + (i.href ? '<a onclick="navigate(\'' + i.href + '\')">' + esc(i.t) + '</a>' : '<span>' + esc(i.t) + '</span>')).join('') + '</div>';
+}
+function statusPill(st) {
+  const map = {
+    'نشط': 'ok', 'معارة': 'info', 'مجدد': 'gold', 'مرتجعة': 'muted', 'متأخرة': 'danger',
+    'متاحة': 'ok', 'محجوزة': 'warn', 'تالفة': 'danger', 'مفقودة': 'danger',
+    'موقوف': 'danger', 'منتهٍ': 'muted', 'في الانتظار': 'info', 'متاح للاستلام': 'warn',
+    'ملغى': 'muted', 'منتهي': 'muted', 'غير مسددة': 'danger', 'مسددة': 'ok',
+    'معطل': 'muted', 'منفذ': 'ok'
+  };
+  return '<span class="pill ' + (map[st] || 'muted') + '">' + esc(st) + '</span>';
+}
+function barcodeHtml(code) {
+  const digits = String(code).replace(/\D/g, '') || '0';
+  let bars = '';
+  for (let i = 0; i < digits.length * 4; i++) {
+    const d = Number(digits[i % digits.length]);
+    const w = 1 + ((d + i) % 3);
+    const gap = ((d + i) % 2) === 0 ? 1 : 2;
+    bars += '<span style="width:' + w + 'px;margin-inline-end:' + gap + 'px"></span>';
+  }
+  return '<div class="barcode-strip" style="justify-content:center">' + bars + '</div>' +
+    '<div class="barcode-txt">' + esc(code) + '</div>';
+}
+function ratio(a, b) { return '<span dir="ltr" style="display:inline-block">' + a + ' / ' + b + '</span>'; }
+function statTile(icon, val, lbl, cls) {
+  return '<div class="stat ' + (cls || '') + '"><div class="s-ico"><svg><use href="#' + icon + '"/></svg></div>' +
+    '<div><div class="s-val">' + val + '</div><div class="s-lbl">' + esc(lbl) + '</div></div></div>';
+}
+
+/* ============================================================
+   الواجهة الرئيسية
+   ============================================================ */
+const BLOCKS = [
+  { key: 'members', name: 'الأعضاء', desc: 'تسجيل الأعضاء وبطاقات العضوية وحدود الإعارة', icon: 'i-user', fk: 'F2', color: '#0d5c63', soft: '#e2eff0', href: '#members' },
+  { key: 'catalog', name: 'الكتب والفهرسة', desc: 'تسجيل الكتب ونسخها وباركود كل نسخة وموقعها', icon: 'i-book', fk: 'F3', color: '#127d86', soft: '#e6f2f3', href: '#catalog' },
+  { key: 'circ', name: 'الإعارة والإرجاع', desc: 'إعارة وإرجاع وتجديد بالباركود مع حساب الاستحقاق', icon: 'i-swap', fk: 'F4', color: '#1b5f7d', soft: '#e7eff4', href: '#circulation' },
+  { key: 'fines', name: 'الغرامات', desc: 'احتساب الغرامات وتحصيلها وإصدار الإيصالات', icon: 'i-coin', fk: 'F5', color: '#b8621b', soft: '#fdf1e7', href: '#fines' },
+  { key: 'res', name: 'الحجوزات', desc: 'قوائم انتظار الكتب المستعارة وإشعار التوفر', icon: 'i-clock', fk: 'F6', color: '#a9822b', soft: '#fbf3dd', href: '#reservations' },
+  { key: 'reports', name: 'التقارير', desc: 'المتأخرون والمخزون والإعارة اليومية والغرامات', icon: 'i-chart', fk: 'F7', color: '#456b7a', soft: '#eaf0f3', href: '#reports' },
+  { key: 'settings', name: 'المستخدمون والإعدادات', desc: 'المستخدمون والأدوار وقواعد العمل والقوائم', icon: 'i-gear', fk: '', color: '#0a4a50', soft: '#e3eeee', href: '#settings' }
+];
+
+function viewDashboard() {
+  const blocks = BLOCKS.map(b =>
+    '<button class="block" style="--bcolor:' + b.color + ';--bsoft:' + b.soft + '" onclick="navigate(\'' + b.href + '\')">' +
+    (b.fk ? '<span class="kbd">' + b.fk + '</span>' : '') +
+    '<div class="b-ico"><svg><use href="#' + b.icon + '"/></svg></div>' +
+    '<div class="b-txt"><div class="b-name">' + b.name + '</div><div class="b-desc">' + b.desc + '</div></div>' +
+    '</button>').join('');
+  return '<div class="page-head">' +
+    '<div class="titles"><h1>الواجهة الرئيسية</h1>' +
+    '<div class="sub">اختر الوظيفة من البلوكات السبعة، أو ابحث عن كتاب بالعنوان أو المؤلف أو الباركود من شريط البحث أعلى الشاشة</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="navigate(\'#reports\')"><svg><use href="#i-chart"/></svg>لوحة المتأخرين</button>' +
+    '<button class="btn btn-primary" onclick="openLoanFromDash()"><svg><use href="#i-swap"/></svg>إعارة سريعة</button></div></div>' +
+    '<div class="blocks">' + blocks + '</div>' +
+    '<div class="dash-foot"><span>سبع وحدات وظيفية — <b>F2</b> إلى <b>F7</b> للتنقل السريع</span><span class="sep"></span>' +
+    '<span>القواعد المعتمدة: إعارة <b>14</b> يومًا، تجديد <b>واحد</b>، غرامة <b>5 ج.م</b> يوميًا</span><span class="sep"></span>' +
+    '<span>العام الجامعي ٢٠٢٦ / ٢٠٢٧</span></div>';
+}
+function openLoanFromDash() { circ = { memberCode: '', copyCode: '', memberId: null, copyId: null }; navigate('#circulation'); }
+
+/* ============================================================
+   الأعضاء
+   ============================================================ */
+function viewMembers() {
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-user"/></svg></span>الأعضاء</h1>' +
+    '<div class="sub">' + state.members.length + ' عضوًا مسجلًا — الحد الأقصى للإعارة: طالب 3، هيئة تدريس 10، موظف 2، خارجي 1</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="printMembersList()"><svg><use href="#i-print"/></svg>طباعة القائمة</button>' +
+    '<button class="btn btn-primary" onclick="openMemberForm()"><svg><use href="#i-plus"/></svg>عضو جديد</button></div></div>' +
+    '<div class="toolbar">' +
+    '<div class="mini-search"><svg><use href="#i-search"/></svg><input id="mem-search" placeholder="بحث بالاسم أو رقم العضوية أو الهاتف" oninput="filterMembers()"></div>' +
+    '<select id="mem-type" onchange="filterMembers()"><option value="">كل الأنواع</option>' + MEMBER_TYPES.map(t => '<option>' + t + '</option>').join('') + '</select>' +
+    '<select id="mem-status" onchange="filterMembers()"><option value="">كل الحالات</option><option>نشط</option><option>موقوف</option><option>منتهٍ</option></select>' +
+    '<div class="spacer"></div><span class="small muted" id="mem-count">عدد النتائج: ' + state.members.length + '</span></div>' +
+    '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr>' +
+    '<th>رقم العضوية</th><th>الاسم</th><th>النوع</th><th>الحد الأقصى</th><th>الكتب الحالية</th><th>غرامات غير مسددة</th><th>الحالة</th><th>إجراءات</th>' +
+    '</tr></thead><tbody id="mem-body">' + memberRows() + '</tbody></table></div></div>';
+}
+function memberRows() {
+  const q = (document.getElementById('mem-search') || {}).value || '';
+  const t = (document.getElementById('mem-type') || {}).value || '';
+  const s = (document.getElementById('mem-status') || {}).value || '';
+  const rows = state.members.filter(m => {
+    const hay = (m.name + ' ' + m.id + ' ' + m.phone + ' ' + m.nationalId).toLowerCase();
+    return (!q || hay.includes(q.toLowerCase())) && (!t || m.type === t) && (!s || memberStatus(m) === s);
+  });
+  const cnt = document.getElementById('mem-count');
+  if (cnt) cnt.textContent = 'عدد النتائج: ' + rows.length;
+  if (!rows.length) return '<tr class="empty"><td colspan="8">لا يوجد عضو مطابق لمعايير البحث</td></tr>';
+  return rows.map(m => {
+    const st = memberStatus(m);
+    const loans = memberLoans(m.id).length;
+    const un = memberUnpaid(m.id);
+    return '<tr class="clickable" onclick="navigate(\'#member/' + m.id + '\')">' +
+      '<td class="nowrap"><span class="t-main mono" style="font-family:\'Courier New\',monospace">' + esc(m.id) + '</span></td>' +
+      '<td><div class="t-main">' + esc(m.name) + '</div><div class="t-sub">' + esc(m.email || '—') + '</div></td>' +
+      '<td>' + esc(m.type) + '</td>' +
+      '<td class="num">' + m.maxLoans + '</td>' +
+      '<td class="num"><b>' + loans + '</b> من ' + m.maxLoans + '</td>' +
+      '<td class="num">' + (un ? '<span style="color:#b3261e;font-weight:700">' + money(un) + '</span>' : '<span class="muted">لا يوجد</span>') + '</td>' +
+      '<td>' + statusPill(st) + '</td>' +
+      '<td class="nowrap"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();navigate(\'#member/' + m.id + '\')"><svg><use href="#i-eye"/></svg>عرض</button></td>' +
+      '</tr>';
+  }).join('');
+}
+function filterMembers() {
+  const b = document.getElementById('mem-body');
+  if (b) b.innerHTML = memberRows();
+}
+
+function viewMember(id) {
+  const m = memberById(id);
+  if (!m) return '<div class="card"><div class="card-body">العضو غير موجود. <a onclick="navigate(\'#members\')">العودة للأعضاء</a></div></div>';
+  const st = memberStatus(m);
+  const loans = state.loans.filter(l => l.memberId === m.id).slice().reverse();
+  const fines = state.fines.filter(f => { const l = byId(state.loans, f.loanId); return l && l.memberId === m.id; });
+  const open = loans.filter(l => !l.returnDate);
+  const late = open.filter(isOverdue);
+  const reason = st !== 'نشط' ? suspendReason(m) : '';
+  const alerts = [];
+  if (reason) alerts.push('<div class="alert danger"><svg><use href="#i-warn"/></svg><div><b>العضوية ' + esc(st) + ':</b> ' + esc(reason) + ' — لا يمكن إصدار إعارة جديدة.</div></div>');
+  if (memberUnpaid(m.id)) alerts.push('<div class="alert warn"><svg><use href="#i-coin"/></svg><div>على العضو غرامات غير مسددة بقيمة <b>' + money(memberUnpaid(m.id)) + '</b> — يظهر تنبيه عند الإعارة التالية.</div></div>');
+  if (late.length) alerts.push('<div class="alert warn"><svg><use href="#i-clock"/></svg><div>لدى العضو <b>' + late.length + '</b> إعارة متأخرة عن تاريخ الاستحقاق.</div></div>');
+
+  const dataCard = '<div class="card"><div class="card-head"><h3><svg><use href="#i-info"/></svg>بيانات العضو</h3></div><div class="card-body">' +
+    '<dl class="kv">' +
+    '<dt>الاسم الرباعي</dt><dd>' + esc(m.name) + '</dd>' +
+    '<dt>الرقم القومي</dt><dd class="mono">' + esc(m.nationalId) + '</dd>' +
+    '<dt>النوع</dt><dd>' + esc(m.type) + ' (حد الإعارة ' + m.maxLoans + ' كتب)</dd>' +
+    '<dt>الهاتف</dt><dd class="mono">' + esc(m.phone) + '</dd>' +
+    '<dt>البريد الإلكتروني</dt><dd>' + esc(m.email || '—') + '</dd>' +
+    '<dt>تاريخ الانضمام</dt><dd>' + fmtDate(m.joinDate) + '</dd>' +
+    '<dt>انتهاء العضوية</dt><dd>' + fmtDate(m.expiryDate) + '</dd>' +
+    '<dt>الحالة</dt><dd>' + statusPill(st) + '</dd>' +
+    '</dl></div></div>';
+
+  const finesCard = '<div class="card"><div class="card-head"><h3><svg><use href="#i-coin"/></svg>غرامات العضو</h3></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>رقم الغرامة</th><th>السبب</th><th>المبلغ</th><th>الحالة</th><th>تاريخ السداد</th></tr></thead><tbody>' +
+    (fines.length ? fines.map(f => '<tr><td class="mono">' + f.id + '</td><td>' + esc(f.reason) + '</td><td class="num">' + money(f.amount) + '</td><td>' + statusPill(f.payStatus) + '</td><td class="nowrap">' + (f.payDate ? fmtDate(f.payDate) : '—') + '</td></tr>').join('')
+      : '<tr class="empty"><td colspan="5">لا توجد غرامات مسجلة على هذا العضو</td></tr>') +
+    '</tbody></table></div></div>';
+
+  return crumbs([{ t: 'الأعضاء', href: '#members' }, { t: m.name }]) +
+    '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-user"/></svg></span>' + esc(m.name) + '</h1>' +
+    '<div class="sub">رقم العضوية <span dir="ltr">' + esc(m.id) + '</span> — ' + esc(m.type) + ' — ' + statusPill(st) + '</div></div>' +
+    '<div class="head-actions">' +
+    '<button class="btn btn-ghost" onclick="openMemberForm(\'' + m.id + '\')"><svg><use href="#i-edit"/></svg>تعديل</button>' +
+    '<button class="btn btn-ghost" onclick="renewMembership(\'' + m.id + '\')"><svg><use href="#i-refresh"/></svg>تجديد العضوية</button>' +
+    '<button class="btn btn-ghost" onclick="toggleSuspend(\'' + m.id + '\')"><svg><use href="#i-ban"/></svg>' + (m.status === 'موقوف' ? 'رفع الإيقاف' : 'إيقاف العضوية') + '</button>' +
+    '<button class="btn btn-ghost" onclick="printCard(\'' + m.id + '\')"><svg><use href="#i-card"/></svg>بطاقة العضوية</button>' +
+    '<button class="btn btn-primary" onclick="loanToMember(\'' + m.id + '\')"><svg><use href="#i-swap"/></svg>إعارة كتاب</button>' +
+    '</div></div>' + alerts.join('') +
+    '<div class="grid3">' +
+    statTile('i-book', ratio(open.length, m.maxLoans), 'الكتب المستعارة حاليًا', '') +
+    statTile('i-coin', money(memberUnpaid(m.id)), 'غرامات غير مسددة', memberUnpaid(m.id) ? 'danger' : 'ok') +
+    statTile('i-clock', late.length, 'إعارات متأخرة', late.length ? 'warn' : 'ok') +
+    '</div>' +
+    '<div class="grid2 mt16" style="align-items:start">' + dataCard + finesCard + '</div>' +
+    '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-swap"/></svg>سجل إعارات العضو</h3><div class="spacer"></div><span class="small muted">' + loans.length + ' عملية</span></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>رقم الإعارة</th><th>الكتاب</th><th>الباركود</th><th>تاريخ الإعارة</th><th>الاستحقاق</th><th>الإرجاع</th><th>التجديد</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' +
+    (loans.length ? loans.map(l => {
+      const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+      const liveStatus = l.returnDate ? 'مرتجعة' : (isOverdue(l) ? 'متأخرة' : l.status);
+      return '<tr><td class="mono">' + l.id + '</td><td>' + esc(b.title || '—') + '</td><td class="mono">' + esc(c.barcode || '—') + '</td>' +
+        '<td class="nowrap">' + fmtDate(l.loanDate) + '</td><td class="nowrap">' + fmtDate(l.dueDate) + '</td>' +
+        '<td class="nowrap">' + (l.returnDate ? fmtDate(l.returnDate) : '—') + '</td>' +
+        '<td class="num">' + ratio(l.renewCount, RULES.maxRenew) + '</td>' +
+        '<td>' + statusPill(liveStatus) + (isOverdue(l) ? ' <span class="small muted">(' + overdueDays(l) + ' يوم)</span>' : '') + '</td>' +
+        '<td class="nowrap">' + (!l.returnDate ? '<button class="btn btn-ghost btn-sm" onclick="circRenew(' + l.id + ')"><svg><use href="#i-refresh"/></svg>تجديد</button> ' +
+          '<button class="btn btn-ghost btn-sm" onclick="circReturn(' + l.id + ')"><svg><use href="#i-arrow"/></svg>إرجاع</button>' : '<span class="muted small">مغلقة</span>') + '</td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="9">لا توجد إعارات لهذا العضو</td></tr>') +
+    '</tbody></table></div></div>';
+}
+
+/* ---- نموذج عضو جديد / تعديل ---- */
+function openMemberForm(id) {
+  const m = id ? memberById(id) : null;
+  const nextId = '2026-' + String(Math.max.apply(null, state.members.map(x => Number(String(x.id).split('-')[1]))) + 1).padStart(4, '0');
+  const body =
+    '<div class="form-grid">' +
+    '<div class="field"><label>رقم العضوية</label><input id="f-id" value="' + esc(m ? m.id : nextId) + '" readonly></div>' +
+    '<div class="field"><label>الاسم الرباعي <span class="req">*</span></label><input id="f-name" value="' + esc(m ? m.name : '') + '" placeholder="مثال: محمد أحمد علي حسن"><div class="err">هذا الحقل مطلوب</div></div>' +
+    '<div class="field"><label>الرقم القومي (14 رقمًا) <span class="req">*</span></label><input id="f-nid" value="' + esc(m ? m.nationalId : '') + '" inputmode="numeric" maxlength="14"><div class="err">الرقم القومي يجب أن يكون 14 رقمًا</div></div>' +
+    '<div class="field"><label>نوع العضوية <span class="req">*</span></label><select id="f-type" onchange="syncMaxLoans()">' + MEMBER_TYPES.map(t => '<option' + (m && m.type === t ? ' selected' : '') + '>' + t + '</option>').join('') + '</select><div class="err">اختر نوع العضوية من القائمة</div></div>' +
+    '<div class="field"><label>الهاتف (11 رقمًا) <span class="req">*</span></label><input id="f-phone" value="' + esc(m ? m.phone : '') + '" inputmode="numeric" maxlength="11"><div class="err">رقم الهاتف يجب أن يكون 11 رقمًا</div></div>' +
+    '<div class="field"><label>البريد الإلكتروني (اختياري)</label><input id="f-email" value="' + esc(m ? m.email : '') + '" placeholder="name@example.com"><div class="err">أدخل بريدًا صحيحًا يحتوي على @</div></div>' +
+    '<div class="field"><label>تاريخ الانضمام</label><input id="f-join" type="date" value="' + esc(m ? m.joinDate : todayISO()) + '"></div>' +
+    '<div class="field"><label>تاريخ انتهاء العضوية</label><input id="f-exp" type="date" value="' + esc(m ? m.expiryDate : addDays(todayISO(), 730)) + '"></div>' +
+    '<div class="field"><label>الحد الأقصى للإعارة (MaxLoans)</label><input id="f-max" value="' + (m ? m.maxLoans : RULES.maxLoans['طالب']) + '" readonly><div class="hint">يُحدَّد تلقائيًا من نوع العضوية</div></div>' +
+    '<div class="field"><label>حالة العضوية</label><select id="f-status"><option' + (m && m.status === 'نشط' ? ' selected' : '') + '>نشط</option><option' + (m && m.status === 'موقوف' ? ' selected' : '') + '>موقوف</option></select></div>' +
+    '</div>';
+  openModal(m ? 'تعديل بيانات العضو ' + m.id : 'تسجيل عضو جديد', body,
+    '<button class="btn btn-primary" onclick="saveMember(' + (m ? '\'' + m.id + '\'' : 'null') + ')"><svg><use href="#i-save"/></svg>حفظ</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'wide');
+}
+function syncMaxLoans() {
+  const t = document.getElementById('f-type').value;
+  document.getElementById('f-max').value = RULES.maxLoans[t] || 3;
+}
+function saveMember(id) {
+  const g = x => document.getElementById(x);
+  const name = g('f-name').value.trim(), nid = g('f-nid').value.trim(), type = g('f-type').value,
+    phone = g('f-phone').value.trim(), email = g('f-email').value.trim(),
+    join = g('f-join').value, exp = g('f-exp').value, status = g('f-status').value;
+  let ok = true;
+  const mark = (field, bad) => { g(field).closest('.field').classList.toggle('invalid', bad); if (bad) ok = false; };
+  mark('f-name', !name);
+  mark('f-nid', !/^\d{14}$/.test(nid));
+  mark('f-phone', !/^\d{11}$/.test(phone));
+  mark('f-email', !!email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email));
+  if (!ok) { toast('راجع الحقول المطلوبة قبل الحفظ', 'err'); return; }
+  const dup = state.members.find(x => x.nationalId === nid && x.id !== id);
+  if (dup) { g('f-nid').closest('.field').classList.add('invalid'); toast('الرقم القومي مسجل بالفعل للعضو ' + dup.id, 'err'); return; }
+  if (exp <= join) { toast('تاريخ انتهاء العضوية يجب أن يكون بعد تاريخ الانضمام', 'err'); return; }
+  if (id) {
+    const m = memberById(id);
+    Object.assign(m, { name, nationalId: nid, type, phone, email, joinDate: join, expiryDate: exp, status, maxLoans: RULES.maxLoans[type] });
+    log('تعديل بيانات العضو ' + id);
+    toast('تم تحديث بيانات العضو');
+  } else {
+    const newId = g('f-id').value;
+    state.members.push({ id: newId, name, nationalId: nid, type, phone, email, joinDate: join, expiryDate: exp, status, maxLoans: RULES.maxLoans[type] });
+    log('تسجيل عضو جديد ' + newId);
+    toast('تم تسجيل العضو ' + newId + ' بنجاح');
+  }
+  save(); closeModal(); render();
+}
+function renewMembership(id) {
+  const m = memberById(id);
+  const base = m.expiryDate > todayISO() ? m.expiryDate : todayISO();
+  m.expiryDate = addDays(base, 730);
+  if (m.status === 'موقوف') m.status = 'نشط';
+  log('تجديد عضوية ' + id + ' حتى ' + m.expiryDate);
+  save(); render(); toast('تم تجديد العضوية حتى ' + fmtDate(m.expiryDate));
+}
+function toggleSuspend(id) {
+  const m = memberById(id);
+  m.status = m.status === 'موقوف' ? 'نشط' : 'موقوف';
+  log((m.status === 'موقوف' ? 'إيقاف' : 'رفع إيقاف') + ' العضوية ' + id);
+  save(); render(); toast(m.status === 'موقوف' ? 'تم إيقاف العضوية' : 'تم رفع الإيقاف');
+}
+function printCard(id) {
+  const m = memberById(id);
+  const card =
+    '<div style="border:1px solid #cfdae1;border-radius:14px;padding:16px 18px;background:linear-gradient(135deg,#f7fbfc,#eef5f6)">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #cfdae1;padding-bottom:9px;margin-bottom:11px">' +
+    '<div><div style="font-weight:700;font-size:15px">مكتبة الكلية</div><div class="small muted">بطاقة عضوية</div></div>' +
+    '<div class="small muted">نظام إدارة المكتبات</div></div>' +
+    '<div style="font-size:17px;font-weight:700;margin-bottom:2px">' + esc(m.name) + '</div>' +
+    '<div class="small muted" style="margin-bottom:8px">' + esc(m.type) + ' — تنتهي في ' + fmtDate(m.expiryDate) + '</div>' +
+    '<div style="font-family:\'Courier New\',monospace;font-size:22px;font-weight:700;letter-spacing:2px;margin-bottom:4px">' + esc(m.id) + '</div>' +
+    barcodeHtml(m.id.replace(/\D/g, '')) +
+    '<div class="small muted" style="margin-top:9px;border-top:1px dashed #cfdae1;padding-top:7px">شروط الإعارة: 14 يومًا لكل كتاب، تجديد واحد لمدة 7 أيام، غرامة 5 ج.م عن كل يوم تأخير</div>' +
+    '</div>';
+  openModal('بطاقة العضوية — ' + m.name, card,
+    '<button class="btn btn-primary" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة البطاقة</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>', 'narrow');
+}
+function printMembersList() { window.print(); }
+function loanToMember(id) {
+  circ = { memberCode: id, copyCode: '', memberId: id, copyId: null };
+  navigate('#circulation');
+}
+
+/* ============================================================
+   الكتب والفهرسة
+   ============================================================ */
+function viewCatalog() {
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-book"/></svg></span>الكتب والفهرسة</h1>' +
+    '<div class="sub">' + state.books.length + ' عنوانًا و' + state.copies.length + ' نسخة مادية — لكل نسخة باركود مستقل بصيغة CP-000000</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="openAddCopies()"><svg><use href="#i-plus"/></svg>إضافة نسخ</button>' +
+    '<button class="btn btn-primary" onclick="openBookForm()"><svg><use href="#i-plus"/></svg>كتاب جديد</button></div></div>' +
+    '<div class="toolbar">' +
+    '<div class="mini-search"><svg><use href="#i-search"/></svg><input id="cat-search" placeholder="العنوان أو المؤلف أو ISBN أو الباركود" oninput="filterCatalog()"></div>' +
+    '<select id="cat-cat" onchange="filterCatalog()"><option value="">كل التصنيفات</option>' + state.categories.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select>' +
+    '<div class="spacer"></div><span class="small muted" id="cat-count">عدد العناوين: ' + state.books.length + '</span></div>' +
+    '<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr>' +
+    '<th>#</th><th>العنوان</th><th>المؤلف</th><th>التصنيف</th><th>ISBN</th><th>الرف</th><th>النسخ (متاح / كلي)</th><th>إجراءات</th>' +
+    '</tr></thead><tbody id="cat-body">' + catalogRows() + '</tbody></table></div></div>';
+}
+function catalogRows() {
+  const q = ((document.getElementById('cat-search') || {}).value || '').toLowerCase();
+  const cat = (document.getElementById('cat-cat') || {}).value || '';
+  const rows = state.books.filter(b => {
+    const copies = bookCopies(b.id).map(c => c.barcode).join(' ');
+    const hay = (b.title + ' ' + (b.subtitle || '') + ' ' + bookAuthorNames(b) + ' ' + b.isbn + ' ' + catName(b.categoryId) + ' ' + copies).toLowerCase();
+    return (!q || hay.includes(q)) && (!cat || String(b.categoryId) === cat);
+  });
+  const cnt = document.getElementById('cat-count');
+  if (cnt) cnt.textContent = 'عدد العناوين: ' + rows.length;
+  if (!rows.length) return '<tr class="empty"><td colspan="8">لا يوجد كتاب مطابق لمعايير البحث</td></tr>';
+  return rows.map(b => {
+    const cs = bookCopies(b.id);
+    const av = cs.filter(c => c.status === 'متاحة').length;
+    return '<tr class="clickable" onclick="navigate(\'#book/' + b.id + '\')">' +
+      '<td class="num">' + b.id + '</td>' +
+      '<td><div class="t-main">' + esc(b.title) + '</div><div class="t-sub">' + esc(b.subtitle || '') + '</div></td>' +
+      '<td>' + esc(bookAuthorNames(b)) + '</td>' +
+      '<td>' + esc(catName(b.categoryId)) + '</td>' +
+      '<td class="mono nowrap">' + esc(b.isbn) + '</td>' +
+      '<td class="mono">' + esc(b.shelf) + '</td>' +
+      '<td class="num">' + ratio('<b>' + av + '</b>', cs.length) + '</td>' +
+      '<td class="nowrap"><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();navigate(\'#book/' + b.id + '\')"><svg><use href="#i-eye"/></svg>النسخ</button></td>' +
+      '</tr>';
+  }).join('');
+}
+function filterCatalog() {
+  const b = document.getElementById('cat-body');
+  if (b) b.innerHTML = catalogRows();
+}
+
+function viewBook(id) {
+  const b = bookById(id);
+  if (!b) return '<div class="card"><div class="card-body">الكتاب غير موجود. <a onclick="navigate(\'#catalog\')">العودة للفهرس</a></div></div>';
+  const cs = bookCopies(b.id);
+  const av = cs.filter(c => c.status === 'متاحة').length;
+  const res = activeRes(b.id);
+  return crumbs([{ t: 'الكتب والفهرسة', href: '#catalog' }, { t: b.title }]) +
+    '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-book"/></svg></span>' + esc(b.title) + '</h1>' +
+    '<div class="sub">' + esc(bookAuthorNames(b)) + ' — ' + esc(catName(b.categoryId)) + ' — رف ' + esc(b.shelf) + '</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="openAddCopies(' + b.id + ')"><svg><use href="#i-plus"/></svg>إضافة نسخ</button>' +
+    '<button class="btn btn-ghost" onclick="printBarcodes(' + b.id + ')"><svg><use href="#i-print"/></svg>طباعة الباركود</button>' +
+    '<button class="btn btn-primary" onclick="loanBook(' + b.id + ')"><svg><use href="#i-swap"/></svg>إعارة نسخة</button></div></div>' +
+    (res.length ? '<div class="alert info"><svg><use href="#i-clock"/></svg><div>على هذا الكتاب <b>' + res.length + '</b> حجزًا في قائمة الانتظار — لا يمكن إعارته لعضو آخر قبل صاحب الدور.</div></div>' : '') +
+    '<div class="grid2"><div class="card"><div class="card-head"><h3><svg><use href="#i-info"/></svg>البيانات الببليوغرافية</h3></div><div class="card-body">' +
+    '<dl class="kv"><dt>رقم الكتاب</dt><dd>' + b.id + '</dd>' +
+    '<dt>العنوان</dt><dd>' + esc(b.title) + '</dd>' +
+    '<dt>العنوان الفرعي</dt><dd>' + esc(b.subtitle || '—') + '</dd>' +
+    '<dt>ISBN</dt><dd class="mono">' + esc(b.isbn) + '</dd>' +
+    '<dt>المؤلف</dt><dd>' + esc(bookAuthorNames(b)) + '</dd>' +
+    '<dt>التصنيف</dt><dd>' + esc(catName(b.categoryId)) + '</dd>' +
+    '<dt>الناشر</dt><dd>' + esc(pubName(b.publisherId)) + '</dd>' +
+    '<dt>سنة النشر</dt><dd>' + b.year + '</dd>' +
+    '<dt>اللغة</dt><dd>' + esc(b.language) + '</dd>' +
+    '<dt>رقم الرف</dt><dd class="mono">' + esc(b.shelf) + '</dd></dl></div></div>' +
+    '<div class="grid3" style="grid-template-columns:1fr 1fr">' +
+    statTile('i-book', av, 'نسخ متاحة', 'ok') +
+    statTile('i-swap', cs.length - av, 'نسخ غير متاحة', '') +
+    statTile('i-clock', res.length, 'حجوزات في الانتظار', res.length ? 'warn' : '') +
+    '</div></div>' +
+    '<div class="card"><div class="card-head"><h3><svg><use href="#i-book"/></svg>نسخ الكتاب</h3><div class="spacer"></div><span class="small muted">' + cs.length + ' نسخة</span></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>الباركود</th><th>الحالة</th><th>رقم الرف</th><th>الإعارة الحالية</th><th>تغيير الحالة</th></tr></thead><tbody>' +
+    cs.map(c => {
+      const l = loanOfCopy(c.id);
+      const mem = l ? memberById(l.memberId) : null;
+      return '<tr><td class="mono t-main">' + esc(c.barcode) + '</td><td>' + statusPill(c.status) + '</td><td class="mono">' + esc(c.shelf) + '</td>' +
+        '<td>' + (l ? esc(mem ? mem.name : '') + ' <span class="small muted">حتى ' + fmtDate(l.dueDate) + '</span>' : '<span class="muted">—</span>') + '</td>' +
+        '<td><select onchange="setCopyStatus(' + c.id + ',this.value)" style="border:1px solid #cfdae1;border-radius:8px;padding:5px 8px">' +
+        COPY_STATUS.map(s => '<option' + (c.status === s ? ' selected' : '') + (l ? ' disabled' : '') + '>' + s + '</option>').join('') +
+        '</select></td></tr>';
+    }).join('') +
+    '</tbody></table></div></div>';
+}
+function setCopyStatus(cid, val) {
+  const c = copyById(cid);
+  if (loanOfCopy(cid)) { toast('لا يمكن تغيير حالة نسخة معارة قبل إرجاعها', 'err'); render(); return; }
+  c.status = val; log('تغيير حالة النسخة ' + c.barcode + ' إلى ' + val); save(); render();
+  toast('تم تحديث حالة النسخة ' + c.barcode + ' إلى ' + val);
+}
+function loanBook(bid) {
+  const av = availableCopies(bid);
+  circ = { memberCode: '', copyCode: av.length ? av[0].barcode : '', memberId: null, copyId: av.length ? av[0].id : null };
+  navigate('#circulation');
+}
+
+function openBookForm() {
+  const body = '<div class="form-grid">' +
+    '<div class="field full"><label>العنوان <span class="req">*</span></label><input id="b-title" placeholder="مثال: أساسيات تحليل وتصميم النظم"><div class="err">هذا الحقل مطلوب</div></div>' +
+    '<div class="field"><label>العنوان الفرعي</label><input id="b-sub" placeholder="الطبعة الثانية"></div>' +
+    '<div class="field"><label>ISBN (13 رقمًا) <span class="req">*</span></label><input id="b-isbn" inputmode="numeric" maxlength="13" placeholder="9789770012345"><div class="err">رقم ISBN يجب أن يكون 13 رقمًا وغير مسجل من قبل</div></div>' +
+    '<div class="field"><label>المؤلف <span class="req">*</span></label><div class="flex"><select id="b-author" style="flex:1">' + state.authors.map(a => '<option value="' + a.id + '">' + esc(a.name) + '</option>').join('') + '</select>' +
+    '<button class="btn btn-ghost btn-sm" onclick="addAuthorInline()" type="button">جديد</button></div></div>' +
+    '<div class="field"><label>التصنيف <span class="req">*</span></label><select id="b-cat">' + state.categories.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>الناشر</label><select id="b-pub">' + state.publishers.map(p => '<option value="' + p.id + '">' + esc(p.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>سنة النشر <span class="req">*</span></label><input id="b-year" inputmode="numeric" value="' + new Date().getFullYear() + '" maxlength="4"><div class="err">سنة النشر بين 1900 و2026</div></div>' +
+    '<div class="field"><label>اللغة</label><select id="b-lang">' + LANG.map(l => '<option>' + l + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>عدد النسخ التي ستُسجل الآن <span class="req">*</span></label><input id="b-copies" inputmode="numeric" value="1"><div class="hint">لكل نسخة باركود مستقل يُنشأ تلقائيًا</div><div class="err">أدخل رقمًا صحيحًا بين 1 و20</div></div>' +
+    '<div class="field"><label>رقم الرف <span class="req">*</span></label><input id="b-shelf" placeholder="005.1"><div class="err">هذا الحقل مطلوب</div></div>' +
+    '<div class="field full"><label>ملاحظات</label><textarea id="b-notes" rows="2" placeholder="ملاحظات الفهرسة"></textarea></div>' +
+    '</div>';
+  openModal('تسجيل كتاب جديد', body,
+    '<button class="btn btn-primary" onclick="saveBook()"><svg><use href="#i-save"/></svg>حفظ الكتاب</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'wide');
+}
+function addAuthorInline() {
+  openModal('إضافة مؤلف جديد',
+    '<div class="field"><label>اسم المؤلف <span class="req">*</span></label><input id="new-author" placeholder="مثال: أحمد زكي بدوي"><div class="err">هذا الحقل مطلوب</div></div>',
+    '<button class="btn btn-primary" onclick="saveAuthor()">إضافة</button><button class="btn btn-ghost" onclick="openBookForm()">رجوع</button>', 'narrow');
+}
+function saveAuthor() {
+  const v = document.getElementById('new-author').value.trim();
+  if (!v) { toast('اكتب اسم المؤلف', 'err'); return; }
+  state.seq.author++;
+  state.authors.push({ id: state.seq.author, name: v });
+  save(); openBookForm();
+  document.getElementById('b-author').value = state.seq.author;
+  toast('تمت إضافة المؤلف ' + v);
+}
+function saveBook() {
+  const g = x => document.getElementById(x);
+  const title = g('b-title').value.trim(), isbn = g('b-isbn').value.trim(),
+    year = Number(g('b-year').value), copies = Number(g('b-copies').value), shelf = g('b-shelf').value.trim();
+  let ok = true;
+  const mark = (id, bad) => { g(id).closest('.field').classList.toggle('invalid', bad); if (bad) ok = false; };
+  mark('b-title', !title);
+  mark('b-isbn', !/^\d{13}$/.test(isbn));
+  mark('b-year', !(year >= 1900 && year <= 2026));
+  mark('b-shelf', !shelf);
+  mark('b-copies', !(copies >= 1 && copies <= 20));
+  if (!ok) { toast('راجع الحقول المطلوبة قبل الحفظ', 'err'); return; }
+  if (state.books.some(b => b.isbn === isbn)) {
+    g('b-isbn').closest('.field').classList.add('invalid');
+    toast('هذا الكتاب مسجل بالفعل بنفس ISBN', 'err'); return;
+  }
+  state.seq.book++;
+  const b = {
+    id: state.seq.book, title, subtitle: g('b-sub').value.trim(), isbn,
+    authorIds: [Number(g('b-author').value)], categoryId: Number(g('b-cat').value),
+    publisherId: Number(g('b-pub').value), year, language: g('b-lang').value,
+    shelf, notes: g('b-notes').value.trim()
+  };
+  state.books.push(b);
+  const made = [];
+  for (let i = 0; i < copies; i++) {
+    state.seq.copy++;
+    const c = { id: state.seq.copy, bookId: b.id, barcode: 'CP-' + pad6(state.seq.copy), status: 'متاحة', shelf };
+    state.copies.push(c); made.push(c.barcode);
+  }
+  log('تسجيل كتاب جديد: ' + title + ' (' + copies + ' نسخة)');
+  save(); render();
+  openModal('تم حفظ الكتاب — أرقام الباركود',
+    '<div class="alert ok"><svg><use href="#i-check"/></svg><div>تم حفظ الكتاب <b>' + esc(title) + '</b> وإنشاء <b>' + copies + '</b> نسخة.</div></div>' +
+    '<table class="tbl"><thead><tr><th>الباركود</th><th>رقم الرف</th><th>الحالة</th></tr></thead><tbody>' +
+    made.map(bc => '<tr><td class="mono t-main">' + bc + '</td><td class="mono">' + esc(shelf) + '</td><td>' + statusPill('متاحة') + '</td></tr>').join('') +
+    '</tbody></table>',
+    '<button class="btn btn-primary" onclick="closeModal();navigate(\'#book/' + b.id + '\')">عرض الكتاب</button>' +
+    '<button class="btn btn-ghost" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة الباركود</button>');
+}
+function openAddCopies(bookId) {
+  const opts = state.books.map(b => '<option value="' + b.id + '"' + (String(b.id) === String(bookId) ? ' selected' : '') + '>' + b.id + ' — ' + esc(b.title) + '</option>').join('');
+  openModal('إضافة نسخ لكتاب',
+    '<div class="form-grid"><div class="field full"><label>الكتاب <span class="req">*</span></label><select id="c-book">' + opts + '</select></div>' +
+    '<div class="field"><label>عدد النسخ <span class="req">*</span></label><input id="c-count" inputmode="numeric" value="1"><div class="err">أدخل رقمًا بين 1 و20</div></div>' +
+    '<div class="field"><label>رقم الرف</label><input id="c-shelf" value="' + (bookId ? esc((bookById(bookId) || {}).shelf || '') : '') + '"></div></div>',
+    '<button class="btn btn-primary" onclick="saveCopies()"><svg><use href="#i-plus"/></svg>إضافة النسخ</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'wide');
+}
+function saveCopies() {
+  const bid = Number(document.getElementById('c-book').value);
+  const n = Number(document.getElementById('c-count').value);
+  if (!(n >= 1 && n <= 20)) { toast('عدد النسخ يجب أن يكون بين 1 و20', 'err'); return; }
+  const shelf = document.getElementById('c-shelf').value.trim() || (bookById(bid) || {}).shelf || '—';
+  const made = [];
+  for (let i = 0; i < n; i++) {
+    state.seq.copy++;
+    const c = { id: state.seq.copy, bookId: bid, barcode: 'CP-' + pad6(state.seq.copy), status: 'متاحة', shelf };
+    state.copies.push(c); made.push(c.barcode);
+  }
+  log('إضافة ' + n + ' نسخة للكتاب رقم ' + bid);
+  save(); render();
+  openModal('تمت إضافة النسخ',
+    '<div class="alert ok"><svg><use href="#i-check"/></svg><div>تمت إضافة <b>' + n + '</b> نسخة جديدة بأرقام باركود مستقلة.</div></div>' +
+    '<div class="flex flex-wrap">' + made.map(bc => '<span class="pill info" style="font-family:monospace">' + bc + '</span>').join(' ') + '</div>',
+    '<button class="btn btn-primary" onclick="closeModal();navigate(\'#book/' + bid + '\')">عرض الكتاب</button>');
+}
+function printBarcodes(bid) {
+  const cs = bookCopies(bid);
+  openModal('باركود نسخ: ' + bookById(bid).title,
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">' + cs.map(c =>
+      '<div style="border:1px solid #cfdae1;border-radius:9px;padding:9px;text-align:center">' + barcodeHtml(c.barcode) +
+      '<div class="small muted" style="margin-top:4px">' + esc(bookById(bid).title.slice(0, 28)) + '</div></div>').join('') + '</div>',
+    '<button class="btn btn-primary" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>', 'wide');
+}
+/* ============================================================
+   الإعارة والإرجاع
+   ============================================================ */
+let circ = { memberCode: '', copyCode: '', memberId: null, copyId: null };
+
+function viewCirculation() {
+  const m = circ.memberId ? memberById(circ.memberId) : null;
+  const c = circ.copyId ? copyById(circ.copyId) : null;
+  const b = c ? bookById(c.bookId) : null;
+  const openLoanOfCopy = c ? loanOfCopy(c.id) : null;
+  const st = m ? memberStatus(m) : '';
+  const loansCount = m ? memberLoans(m.id).length : 0;
+
+  /* لوحة العضو */
+  let memberPanel = '';
+  if (!m) {
+    memberPanel = '<div class="empty-slot">امسح باركود بطاقة العضو أو اكتب رقم العضوية ثم اضغط Enter</div>';
+  } else {
+    const alerts = [];
+    if (st !== 'نشط') alerts.push('<div class="alert danger"><svg><use href="#i-warn"/></svg><div><b>لا يمكن الإعارة:</b> ' + esc(suspendReason(m)) + '</div></div>');
+    if (memberUnpaid(m.id)) alerts.push('<div class="alert warn"><svg><use href="#i-coin"/></svg><div>غرامات غير مسددة: <b>' + money(memberUnpaid(m.id)) + '</b></div></div>');
+    if (loansCount >= m.maxLoans) alerts.push('<div class="alert warn"><svg><use href="#i-warn"/></svg><div>العضو استنفد الحد الأقصى للإعارة (' + m.maxLoans + ' كتب)</div></div>');
+    memberPanel = alerts.join('') +
+      '<dl class="kv">' +
+      '<dt>اسم العضو</dt><dd>' + esc(m.name) + '</dd>' +
+      '<dt>نوع العضوية</dt><dd>' + esc(m.type) + '</dd>' +
+      '<dt>حالة العضوية</dt><dd>' + statusPill(st) + ' <span class="small muted">حتى ' + fmtDate(m.expiryDate) + '</span></dd>' +
+      '<dt>عدد الكتب مع العضو</dt><dd>' + loansCount + ' من ' + m.maxLoans + '</dd>' +
+      '<dt>غرامات غير مسددة</dt><dd>' + (memberUnpaid(m.id) ? '<span style="color:#b3261e;font-weight:700">' + money(memberUnpaid(m.id)) + '</span>' : 'لا يوجد') + '</dd>' +
+      '</dl>';
+  }
+
+  /* لوحة النسخة */
+  let copyPanel = '';
+  if (!c) {
+    copyPanel = '<div class="empty-slot">امسح باركود النسخة (مثال: CP-000002) ثم اضغط Enter</div>';
+  } else {
+    copyPanel =
+      '<dl class="kv">' +
+      '<dt>عنوان الكتاب</dt><dd>' + esc(b.title) + '</dd>' +
+      '<dt>رقم الرف</dt><dd class="mono">' + esc(c.shelf) + '</dd>' +
+      '<dt>باركود النسخة</dt><dd class="mono">' + esc(c.barcode) + '</dd>' +
+      '<dt>حالة النسخة</dt><dd>' + statusPill(c.status) + '</dd>' +
+      (openLoanOfCopy ? '<dt>معارة إلى</dt><dd>' + esc((memberById(openLoanOfCopy.memberId) || {}).name || '—') + '</dd>' : '') +
+      '</dl>' +
+      '<div class="due-box mt12"><div><div class="d-note">تاريخ الإعارة</div><div class="d-val">' + fmtDate(todayISO()) + '</div></div>' +
+      '<div style="text-align:center"><div class="d-note">تاريخ الاستحقاق (14 يومًا)</div><div class="d-val">' + fmtDate(addDays(todayISO(), RULES.loanDays)) + '</div></div></div>';
+  }
+
+  const rows = openLoans().slice().sort((a, b2) => (a.dueDate > b2.dueDate ? 1 : -1)).map(l => {
+    const cp = copyById(l.copyId) || {}; const bk = bookById(cp.bookId) || {}; const mm = memberById(l.memberId) || {};
+    return '<tr><td class="mono">' + esc(cp.barcode || '—') + '</td><td>' + esc(bk.title || '—') + '</td>' +
+      '<td>' + esc(mm.name || '—') + '<div class="t-sub mono">' + esc(mm.id || '') + '</div></td>' +
+      '<td class="nowrap">' + fmtDate(l.loanDate) + '</td><td class="nowrap">' + fmtDate(l.dueDate) + '</td>' +
+      '<td>' + statusPill(isOverdue(l) ? 'متأخرة' : l.status) + '</td>' +
+      '<td class="num">' + ratio(l.renewCount, RULES.maxRenew) + '</td>' +
+      '<td class="nowrap"><button class="btn btn-ghost btn-sm" onclick="circRenew(' + l.id + ')"><svg><use href="#i-refresh"/></svg>تجديد</button> ' +
+      '<button class="btn btn-ghost btn-sm" onclick="circReturn(' + l.id + ')"><svg><use href="#i-arrow"/></svg>إرجاع</button></td></tr>';
+  }).join('');
+
+  const memList = state.members.map(m2 => '<option value="' + m2.id + '">' + esc(m2.name) + '</option>').join('');
+  const copyList = state.copies.filter(x => x.status === 'متاحة' || x.status === 'محجوزة')
+    .map(x => '<option value="' + x.barcode + '">' + esc((bookById(x.bookId) || {}).title || '') + '</option>').join('');
+
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-swap"/></svg></span>الإعارة والإرجاع</h1>' +
+    '<div class="sub">امسح الباركود أو اكتبه ثم اضغط Enter — تاريخ الاستحقاق يُحسب تلقائيًا (14 يومًا)</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="clearCirc()"><svg><use href="#i-refresh"/></svg>شاشة جديدة</button></div></div>' +
+    '<div class="grid-loan">' +
+    '<div class="card scan-panel"><div class="card-head"><h3><svg><use href="#i-user"/></svg>بيانات العضو</h3><div class="spacer"></div>' +
+    (m ? '<button class="btn btn-ghost btn-sm" onclick="navigate(\'#member/' + m.id + '\')">ملف العضو</button>' : '') + '</div><div class="card-body">' +
+    '<div class="field"><label>باركود بطاقة العضو</label><input class="barcode-input' + (m ? ' hit' : '') + '" id="sc-member" list="dl-members" value="' + esc(circ.memberCode) + '" placeholder="2026-0451" onkeydown="if(event.key===\'Enter\')scanMember()"></div>' +
+    '<datalist id="dl-members">' + memList + '</datalist>' +
+    '<div class="mt12">' + memberPanel + '</div>' +
+    '</div></div>' +
+    '<div class="card scan-panel"><div class="card-head"><h3><svg><use href="#i-book"/></svg>بيانات النسخة</h3><div class="spacer"></div>' +
+    (c ? '<button class="btn btn-ghost btn-sm" onclick="navigate(\'#book/' + b.id + '\')">بيانات الكتاب</button>' : '') + '</div><div class="card-body">' +
+    '<div class="field"><label>باركود النسخة</label><input class="barcode-input' + (c ? ' hit' : '') + '" id="sc-copy" list="dl-copies" value="' + esc(circ.copyCode) + '" placeholder="CP-000002" onkeydown="if(event.key===\'Enter\')scanCopy()"></div>' +
+    '<datalist id="dl-copies">' + copyList + '</datalist>' +
+    '<div class="mt12">' + copyPanel + '</div>' +
+    '</div></div></div>' +
+    '<div class="card mt16"><div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+    '<button class="btn btn-primary" onclick="doLoan()"><svg><use href="#i-swap"/></svg>إعارة</button>' +
+    '<button class="btn btn-gold" onclick="doReturn()"><svg><use href="#i-arrow"/></svg>إرجاع</button>' +
+    '<button class="btn btn-ghost" onclick="doRenew()"><svg><use href="#i-refresh"/></svg>تجديد</button>' +
+    '<button class="btn btn-ghost" onclick="printLastReceipt()"><svg><use href="#i-print"/></svg>طباعة إيصال</button>' +
+    '<span class="right small muted">القواعد: 14 يومًا للإعارة — تجديد واحد لمدة 7 أيام — غرامة 5 ج.م لكل يوم تأخير</span>' +
+    '</div></div>' +
+    '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-swap"/></svg>الإعارات المفتوحة</h3><div class="spacer"></div>' +
+    '<div class="mini-search" style="min-width:200px"><svg><use href="#i-search"/></svg><input id="loan-search" placeholder="بحث بالعضو أو الكتاب أو الباركود" oninput="filterLoans()"></div></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>الباركود</th><th>الكتاب</th><th>العضو</th><th>تاريخ الإعارة</th><th>الاستحقاق</th><th>الحالة</th><th>التجديد</th><th>إجراءات</th></tr></thead>' +
+    '<tbody id="loan-body">' + rows + '</tbody></table></div></div>';
+}
+function filterLoans() {
+  const q = (document.getElementById('loan-search').value || '').toLowerCase();
+  const rows = openLoans().filter(l => {
+    const cp = copyById(l.copyId) || {}; const bk = bookById(cp.bookId) || {}; const mm = memberById(l.memberId) || {};
+    return !q || (cp.barcode + ' ' + bk.title + ' ' + mm.name + ' ' + mm.id).toLowerCase().includes(q);
+  }).sort((a, b2) => (a.dueDate > b2.dueDate ? 1 : -1)).map(l => {
+    const cp = copyById(l.copyId) || {}; const bk = bookById(cp.bookId) || {}; const mm = memberById(l.memberId) || {};
+    return '<tr><td class="mono">' + esc(cp.barcode || '—') + '</td><td>' + esc(bk.title || '—') + '</td>' +
+      '<td>' + esc(mm.name || '—') + '<div class="t-sub mono">' + esc(mm.id || '') + '</div></td>' +
+      '<td class="nowrap">' + fmtDate(l.loanDate) + '</td><td class="nowrap">' + fmtDate(l.dueDate) + '</td>' +
+      '<td>' + statusPill(isOverdue(l) ? 'متأخرة' : l.status) + '</td><td class="num">' + ratio(l.renewCount, RULES.maxRenew) + '</td>' +
+      '<td class="nowrap"><button class="btn btn-ghost btn-sm" onclick="circRenew(' + l.id + ')"><svg><use href="#i-refresh"/></svg>تجديد</button> ' +
+      '<button class="btn btn-ghost btn-sm" onclick="circReturn(' + l.id + ')"><svg><use href="#i-arrow"/></svg>إرجاع</button></td></tr>';
+  }).join('');
+  document.getElementById('loan-body').innerHTML = rows || '<tr class="empty"><td colspan="8">لا توجد إعارة مطابقة</td></tr>';
+}
+function focusScan() {
+  setTimeout(() => {
+    const el = document.getElementById(circ.memberId ? 'sc-copy' : 'sc-member');
+    if (el) el.focus();
+  }, 30);
+}
+function clearCirc() { circ = { memberCode: '', copyCode: '', memberId: null, copyId: null }; render(); toast('شاشة جديدة جاهزة للمسح'); }
+function scanMember() {
+  const el = document.getElementById('sc-member');
+  const v = (el.value || '').trim();
+  const m = state.members.find(x => x.id === v || x.nationalId === v);
+  if (!m) { toast('رقم العضوية غير موجود — أعد المسح أو تحقق من البطاقة', 'err'); el.classList.remove('hit'); return; }
+  circ.memberId = m.id; circ.memberCode = m.id; render();
+  toast('العضو: ' + m.name);
+}
+function scanCopy() {
+  const el = document.getElementById('sc-copy');
+  const v = (el.value || '').trim();
+  const c = copyByBarcode(v);
+  if (!c) { toast('الباركود غير صالح — أعد المسح', 'err'); el.classList.remove('hit'); return; }
+  circ.copyId = c.id; circ.copyCode = c.barcode; render();
+  toast('النسخة: ' + c.barcode + ' — ' + (bookById(c.bookId) || {}).title);
+}
+function circFromLoan(loanId) {
+  const l = byId(state.loans, loanId);
+  if (!l) return false;
+  const c = copyById(l.copyId);
+  circ = { memberCode: l.memberId, copyCode: c ? c.barcode : '', memberId: l.memberId, copyId: l.copyId };
+  return true;
+}
+function circRenew(loanId) { if (circFromLoan(loanId)) { navigate('#circulation'); setTimeout(doRenew, 60); } }
+function circReturn(loanId) { if (circFromLoan(loanId)) { navigate('#circulation'); setTimeout(doReturn, 60); } }
+
+/* ---- إعارة ---- */
+function doLoan() {
+  const m = circ.memberId ? memberById(circ.memberId) : null;
+  const c = circ.copyId ? copyById(circ.copyId) : null;
+  if (!m) { toast('امسح باركود بطاقة العضو أولًا', 'err'); focusScan(); return; }
+  if (!c) { toast('امسح باركود النسخة أولًا', 'err'); focusScan(); return; }
+  const st = memberStatus(m);
+  if (st !== 'نشط') { toast('لا يمكن الإعارة — ' + suspendReason(m), 'err'); return; }
+  if (memberLoans(m.id).length >= m.maxLoans) { toast('تجاوز الحد الأقصى للإعارة (' + m.maxLoans + ' كتب)', 'err'); return; }
+
+  const res = activeRes(c.bookId).slice().sort((a, b) => (a.resDate > b.resDate ? 1 : -1));
+  const head = res[0] || null;
+  if (c.status === 'معارة' || loanOfCopy(c.id)) { toast('النسخة معارة حاليًا — لا يمكن إعارتها مرتين', 'err'); return; }
+  if (c.status !== 'متاحة' && c.status !== 'محجوزة') { toast('حالة النسخة «' + c.status + '» لا تسمح بالإعارة', 'err'); return; }
+  if (c.status === 'محجوزة' && (!head || head.memberId !== m.id)) {
+    toast('النسخة محجوزة لعضو آخر — ' + (head ? (memberById(head.memberId) || {}).name : ''), 'err'); return;
+  }
+  if (head && head.memberId !== m.id) {
+    toast('على هذا الكتاب حجز لعضو آخر (' + (memberById(head.memberId) || {}).name + ')', 'err'); return;
+  }
+
+  state.seq.loan++;
+  const loan = {
+    id: state.seq.loan, copyId: c.id, memberId: m.id, userId: 1,
+    loanDate: todayISO(), dueDate: addDays(todayISO(), RULES.loanDays),
+    returnDate: null, status: 'معارة', renewCount: 0, lastRenewDate: null
+  };
+  state.loans.push(loan);
+  c.status = 'معارة';
+  if (head && head.memberId === m.id) { head.status = 'منفذ'; }
+  log('إعارة نسخة ' + c.barcode + ' للعضو ' + m.id + ' — استحقاق ' + loan.dueDate);
+  save(); render(); refreshStrip();
+  showReceipt(loan);
+}
+function showReceipt(loan) {
+  const c = copyById(loan.copyId), b = bookById(c.bookId), m = memberById(loan.memberId);
+  const body =
+    '<div style="max-width:420px;margin:0 auto;border:1px solid #cfdae1;border-radius:12px;padding:16px 18px">' +
+    '<div style="text-align:center;border-bottom:2px dashed #cfdae1;padding-bottom:9px;margin-bottom:11px">' +
+    '<div style="font-size:16px;font-weight:700">إيصال إعارة</div>' +
+    '<div class="small muted">رقم العملية: <span dir="ltr">2026-' + String(loan.id).padStart(5, '0') + '</span></div></div>' +
+    '<dl class="kv">' +
+    '<dt>اسم العضو</dt><dd>' + esc(m.name) + '</dd>' +
+    '<dt>رقم العضوية</dt><dd class="mono">' + esc(m.id) + '</dd>' +
+    '<dt>عنوان الكتاب</dt><dd>' + esc(b.title) + '</dd>' +
+    '<dt>باركود النسخة</dt><dd class="mono">' + esc(c.barcode) + '</dd>' +
+    '<dt>تاريخ الإعارة</dt><dd>' + fmtDate(loan.loanDate) + '</dd>' +
+    '<dt>تاريخ الاستحقاق</dt><dd>' + fmtDate(loan.dueDate) + '</dd>' +
+    '<dt>عدد الكتب مع العضو</dt><dd>' + memberLoans(m.id).length + ' من ' + m.maxLoans + '</dd>' +
+    '</dl>' +
+    '<div class="alert warn mt12" style="margin-bottom:0"><svg><use href="#i-warn"/></svg><div>تنبيه: الغرامة 5 جنيهات عن كل يوم تأخير بعد تاريخ الاستحقاق.</div></div>' +
+    '<div class="small muted" style="text-align:center;margin-top:10px">شكرًا لاستخدامك مكتبة الكلية — احتفظ بالإيصال حتى الإرجاع</div>' +
+    '</div>';
+  openModal('تم تسجيل الإعارة بنجاح', body,
+    '<button class="btn btn-primary" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة الإيصال</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">تم</button>', 'narrow');
+}
+
+/* ---- إرجاع ---- */
+function doReturn() {
+  const c = circ.copyId ? copyById(circ.copyId) : null;
+  if (!c) { toast('امسح باركود النسخة المُراد إرجاعها', 'err'); return; }
+  const loan = loanOfCopy(c.id);
+  if (!loan) { toast('لا توجد إعارة مفتوحة على النسخة ' + c.barcode, 'err'); return; }
+  const m = memberById(loan.memberId);
+  const late = diffDays(loan.dueDate, todayISO());
+  loan.returnDate = todayISO();
+  loan.status = 'مرتجعة';
+  let fine = null;
+  if (late > 0) {
+    state.seq.fine++;
+    fine = { id: state.seq.fine, loanId: loan.id, amount: late * RULES.finePerDay, reason: 'تأخير', payStatus: 'غير مسددة', payDate: null };
+    state.fines.push(fine);
+  }
+  /* الحجز: أول عضو في قائمة الانتظار يحصل على 48 ساعة */
+  const queue = state.reservations.filter(r => r.bookId === c.bookId && r.status === 'في الانتظار')
+    .sort((a, b) => (a.resDate > b.resDate ? 1 : -1));
+  let reservedFor = null;
+  if (queue.length) {
+    const r = queue[0];
+    r.status = 'متاح للاستلام';
+    r.notifiedAt = new Date().toISOString();
+    r.expiresAt = new Date(Date.now() + RULES.resHours * 3600000).toISOString();
+    r.copyId = c.id;
+    c.status = 'محجوزة';
+    reservedFor = memberById(r.memberId);
+  } else {
+    c.status = 'متاحة';
+  }
+  log('إرجاع نسخة ' + c.barcode + (fine ? ' — غرامة ' + fine.amount + ' ج.م' : ''));
+  save(); render(); refreshStrip();
+  const body =
+    '<div class="alert ' + (fine ? 'warn' : 'ok') + '"><svg><use href="#' + (fine ? 'i-warn' : 'i-check') + '"/></svg><div>' +
+    (fine ? 'تم الإرجاع بعد <b>' + late + ' يوم</b> تأخير، وتم تسجيل غرامة <b>' + money(fine.amount) + '</b> غير مسددة.'
+      : 'تم الإرجاع في الموعد، ولا توجد غرامة.') + '</div></div>' +
+    '<dl class="kv"><dt>العضو</dt><dd>' + esc(m.name) + ' (' + esc(m.id) + ')</dd>' +
+    '<dt>الكتاب</dt><dd>' + esc(bookById(c.bookId).title) + '</dd>' +
+    '<dt>الباركود</dt><dd class="mono">' + esc(c.barcode) + '</dd>' +
+    '<dt>تاريخ الاستحقاق</dt><dd>' + fmtDate(loan.dueDate) + '</dd>' +
+    '<dt>تاريخ الإرجاع</dt><dd>' + fmtDate(loan.returnDate) + '</dd>' +
+    '<dt>حالة النسخة الآن</dt><dd>' + statusPill(c.status) + '</dd></dl>' +
+    (reservedFor ? '<div class="alert info mt12" style="margin-bottom:0"><svg><use href="#i-clock"/></svg><div>النسخة محجوزة الآن للعضو <b>' + esc(reservedFor.name) + '</b> لمدة 48 ساعة من لحظة الإشعار.</div></div>' : '');
+  openModal('تم تسجيل الإرجاع', body,
+    (fine ? '<button class="btn btn-primary" onclick="closeModal();navigate(\'#fines\')"><svg><use href="#i-coin"/></svg>شاشة الغرامات</button>' : '') +
+    '<button class="btn btn-ghost" onclick="closeModal()">تم</button>', 'narrow');
+}
+
+/* ---- تجديد ---- */
+function doRenew() {
+  const c = circ.copyId ? copyById(circ.copyId) : null;
+  if (!c) { toast('امسح باركود النسخة المُراد تجديدها', 'err'); return; }
+  const loan = loanOfCopy(c.id);
+  if (!loan) { toast('لا توجد إعارة مفتوحة على النسخة ' + c.barcode, 'err'); return; }
+  const m = memberById(loan.memberId);
+  if (loan.renewCount >= RULES.maxRenew) { toast('استنفد العضو عدد التجديدات المسموح بها (' + RULES.maxRenew + ')', 'err'); return; }
+  const otherRes = activeRes(c.bookId).filter(r => r.memberId !== m.id);
+  if (otherRes.length) { toast('لا يمكن التجديد — على الكتاب حجز من عضو آخر', 'err'); return; }
+  if (memberStatus(m) !== 'نشط') { toast('لا يمكن التجديد — ' + suspendReason(m), 'err'); return; }
+  const oldDue = loan.dueDate;
+  loan.dueDate = addDays(loan.dueDate, RULES.renewDays);
+  loan.renewCount++;
+  loan.lastRenewDate = todayISO();
+  loan.status = 'مجدد';
+  log('تجديد إعارة النسخة ' + c.barcode + ' حتى ' + loan.dueDate);
+  save(); render(); refreshStrip();
+  openModal('تم تجديد الإعارة',
+    '<div class="alert ok"><svg><use href="#i-check"/></svg><div>تم التجديد مرة واحدة لمدة <b>7 أيام</b> — لا يُسمح بتجديد ثانٍ.</div></div>' +
+    '<dl class="kv"><dt>العضو</dt><dd>' + esc(m.name) + '</dd>' +
+    '<dt>الكتاب</dt><dd>' + esc(bookById(c.bookId).title) + '</dd>' +
+    '<dt>تاريخ الاستحقاق السابق</dt><dd>' + fmtDate(oldDue) + '</dd>' +
+    '<dt>تاريخ الاستحقاق الجديد</dt><dd><b>' + fmtDate(loan.dueDate) + '</b></dd>' +
+    '<dt>عدد مرات التجديد</dt><dd>' + loan.renewCount + ' من ' + RULES.maxRenew + '</dd>' +
+    '<dt>حالة الإعارة</dt><dd>' + statusPill('مجدد') + '</dd></dl>' +
+    (loan.dueDate < todayISO() ? '<div class="alert warn mt12" style="margin-bottom:0"><svg><use href="#i-warn"/></svg><div>تاريخ الاستحقاق الجديد ما زال قبل تاريخ اليوم — يلزم الإرجاع لتجنب زيادة الغرامة.</div></div>' : ''),
+    '<button class="btn btn-primary" onclick="closeModal()">تم</button>', 'narrow');
+}
+let lastReceiptLoan = null;
+function printLastReceipt() {
+  const loan = circ.copyId ? loanOfCopy(circ.copyId) : null;
+  if (!loan) { toast('لا توجد إعارة مفتوحة على النسخة الممسوحة لطباعة إيصالها', 'err'); return; }
+  showReceipt(loan);
+}
+
+/* ============================================================
+   الغرامات
+   ============================================================ */
+function viewFines() {
+  const unpaid = state.fines.filter(f => f.payStatus === 'غير مسددة');
+  const accruing = openLoans().filter(isOverdue);
+  const rows = state.fines.slice().reverse().map(f => {
+    const l = byId(state.loans, f.loanId) || {}; const m = memberById(l.memberId) || {};
+    const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    return '<tr><td class="mono">' + f.id + '</td>' +
+      '<td>' + esc(m.name || '—') + '<div class="t-sub mono">' + esc(m.id || '') + '</div></td>' +
+      '<td>' + esc(b.title || '—') + '<div class="t-sub mono">' + esc(c.barcode || '') + '</div></td>' +
+      '<td>' + esc(f.reason) + '</td><td class="num t-main">' + money(f.amount) + '</td>' +
+      '<td>' + statusPill(f.payStatus) + '</td><td class="nowrap">' + (f.payDate ? fmtDate(f.payDate) : '—') + '</td>' +
+      '<td class="nowrap">' + (f.payStatus === 'غير مسددة'
+        ? '<button class="btn btn-primary btn-sm" onclick="payFine(' + f.id + ')"><svg><use href="#i-coin"/></svg>تحصيل</button>'
+        : '<button class="btn btn-ghost btn-sm" onclick="printFineReceipt(' + f.id + ')"><svg><use href="#i-print"/></svg>إيصال</button>') + '</td></tr>';
+  }).join('');
+
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-coin"/></svg></span>الغرامات</h1>' +
+    '<div class="sub">غرامة التأخير 5 جنيهات عن كل يوم بعد تاريخ الاستحقاق، ولا تُحسب عن يوم الإرجاع</div></div></div>' +
+    '<div class="grid3" style="grid-template-columns:repeat(4,1fr)">' +
+    statTile('i-coin', money(unpaidFinesTotal()), 'غرامات غير مسددة', unpaidFinesTotal() ? 'danger' : 'ok') +
+    statTile('i-check', money(paidFinesTotal()), 'غرامات محصلة', 'ok') +
+    statTile('i-clock', money(accruingTotal()), 'غرامات جارية (' + accruing.length + ' إعارة متأخرة)', accruing.length ? 'warn' : '') +
+    statTile('i-list', state.fines.length, 'إجمالي سجلات الغرامات', '') +
+    '</div>' +
+    (accruing.length ? '<div class="alert warn mt16"><svg><use href="#i-warn"/></svg><div>لديك <b>' + accruing.length + '</b> إعارة متأخرة لم تُرجع بعد، وتُحتسب غراماتها لحظة الإرجاع (حتى الآن <b>' + money(accruingTotal()) + '</b>).</div></div>' : '') +
+    '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-coin"/></svg>سجل الغرامات</h3><div class="spacer"></div>' +
+    '<select id="fine-filter" onchange="filterFines()" style="border:1px solid #cfdae1;border-radius:8px;padding:6px 9px"><option value="">الكل</option><option>غير مسددة</option><option>مسددة</option></select></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>رقم الغرامة</th><th>العضو</th><th>الكتاب</th><th>السبب</th><th>المبلغ</th><th>الحالة</th><th>تاريخ السداد</th><th>إجراء</th></tr></thead>' +
+    '<tbody id="fine-body">' + rows + '</tbody></table></div></div>' +
+    (accruing.length ? '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-clock"/></svg>غرامات جارية على إعارات متأخرة</h3></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>العضو</th><th>الكتاب</th><th>الباركود</th><th>الاستحقاق</th><th>أيام التأخير</th><th>الغرامة حتى اليوم</th></tr></thead><tbody>' +
+      accruing.sort((a, b) => overdueDays(b) - overdueDays(a)).map(l => {
+        const m = memberById(l.memberId) || {}; const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+        return '<tr><td>' + esc(m.name) + '</td><td>' + esc(b.title) + '</td><td class="mono">' + esc(c.barcode) + '</td>' +
+          '<td class="nowrap">' + fmtDate(l.dueDate) + '</td><td class="num">' + overdueDays(l) + '</td><td class="num t-main" style="color:#b3261e">' + money(accruingFine(l)) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>' : '');
+}
+function filterFines() {
+  const v = document.getElementById('fine-filter').value;
+  const rows = state.fines.slice().reverse().filter(f => !v || f.payStatus === v).map(f => {
+    const l = byId(state.loans, f.loanId) || {}; const m = memberById(l.memberId) || {};
+    const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    return '<tr><td class="mono">' + f.id + '</td><td>' + esc(m.name || '—') + '<div class="t-sub mono">' + esc(m.id || '') + '</div></td>' +
+      '<td>' + esc(b.title || '—') + '<div class="t-sub mono">' + esc(c.barcode || '') + '</div></td><td>' + esc(f.reason) + '</td>' +
+      '<td class="num t-main">' + money(f.amount) + '</td><td>' + statusPill(f.payStatus) + '</td>' +
+      '<td class="nowrap">' + (f.payDate ? fmtDate(f.payDate) : '—') + '</td>' +
+      '<td class="nowrap">' + (f.payStatus === 'غير مسددة'
+        ? '<button class="btn btn-primary btn-sm" onclick="payFine(' + f.id + ')"><svg><use href="#i-coin"/></svg>تحصيل</button>'
+        : '<button class="btn btn-ghost btn-sm" onclick="printFineReceipt(' + f.id + ')"><svg><use href="#i-print"/></svg>إيصال</button>') + '</td></tr>';
+  }).join('');
+  document.getElementById('fine-body').innerHTML = rows || '<tr class="empty"><td colspan="8">لا توجد غرامات مطابقة</td></tr>';
+}
+function payFine(fid) {
+  const f = byId(state.fines, fid); if (!f) return;
+  const l = byId(state.loans, f.loanId) || {}; const m = memberById(l.memberId) || {};
+  openModal('تحصيل غرامة',
+    '<dl class="kv"><dt>رقم الغرامة</dt><dd>' + f.id + '</dd><dt>العضو</dt><dd>' + esc(m.name) + ' (' + esc(m.id) + ')</dd>' +
+    '<dt>سبب الغرامة</dt><dd>' + esc(f.reason) + '</dd><dt>المبلغ المستحق</dt><dd style="font-size:18px">' + money(f.amount) + '</dd></dl>' +
+    '<div class="field mt12"><label>المبلغ المدفوع</label><input id="pay-amount" value="' + f.amount + '" readonly></div>',
+    '<button class="btn btn-primary" onclick="confirmPay(' + fid + ')"><svg><use href="#i-check"/></svg>تأكيد السداد</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'narrow');
+}
+function confirmPay(fid) {
+  const f = byId(state.fines, fid);
+  f.payStatus = 'مسددة'; f.payDate = todayISO();
+  log('تحصيل غرامة رقم ' + fid + ' بقيمة ' + f.amount + ' ج.م');
+  save(); closeModal(); render(); refreshStrip();
+  toast('تم تحصيل ' + money(f.amount) + ' بنجاح');
+  printFineReceipt(fid);
+}
+function printFineReceipt(fid) {
+  const f = byId(state.fines, fid); const l = byId(state.loans, f.loanId) || {};
+  const m = memberById(l.memberId) || {}; const c = copyById(l.copyId) || {};
+  openModal('إيصال سداد غرامة',
+    '<div style="max-width:400px;margin:0 auto;border:1px solid #cfdae1;border-radius:12px;padding:16px 18px;text-align:center">' +
+    '<div style="font-weight:700;font-size:16px">مكتبة الكلية</div><div class="small muted" style="margin-bottom:10px">إيصال سداد غرامة</div>' +
+    '<dl class="kv" style="text-align:right"><dt>رقم الغرامة</dt><dd>' + f.id + '</dd><dt>العضو</dt><dd>' + esc(m.name) + '</dd>' +
+    '<dt>الكتاب</dt><dd>' + esc((bookById(c.bookId) || {}).title || '—') + '</dd>' +
+    '<dt>المبلغ</dt><dd>' + money(f.amount) + '</dd><dt>تاريخ السداد</dt><dd>' + fmtDate(f.payDate || todayISO()) + '</dd></dl>' +
+    '<div class="small muted" style="margin-top:10px">شكرًا لسدادك — احتفظ بالإيصال</div></div>',
+    '<button class="btn btn-primary" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>', 'narrow');
+}
+
+/* ============================================================
+   الحجوزات
+   ============================================================ */
+function expireReservations() {
+  let changed = false;
+  const now = new Date().toISOString();
+  state.reservations.forEach(r => {
+    if (r.status === 'متاح للاستلام' && r.expiresAt && r.expiresAt < now) {
+      r.status = 'منتهي';
+      const c = r.copyId ? copyById(r.copyId) : null;
+      if (c && c.status === 'محجوزة' && !loanOfCopy(c.id)) c.status = 'متاحة';
+      changed = true;
+    }
+  });
+  if (changed) save();
+}
+function resQueue(bookId) {
+  return state.reservations.filter(r => r.bookId === Number(bookId) && (r.status === 'في الانتظار' || r.status === 'متاح للاستلام'))
+    .sort((a, b) => (a.resDate > b.resDate ? 1 : -1));
+}
+function viewReservations() {
+  const active = state.reservations.filter(r => r.status === 'في الانتظار' || r.status === 'متاح للاستلام');
+  const rows = state.reservations.slice().sort((a, b) => (a.resDate > b.resDate ? 1 : -1)).map(r => {
+    const b = bookById(r.bookId) || {}; const m = memberById(r.memberId) || {};
+    const q = resQueue(r.bookId);
+    const pos = q.findIndex(x => x.id === r.id) + 1;
+    return '<tr><td>' + esc(b.title || '—') + '<div class="t-sub mono">' + esc(b.isbn || '') + '</div></td>' +
+      '<td>' + esc(m.name || '—') + '<div class="t-sub mono">' + esc(m.id || '') + '</div></td>' +
+      '<td class="nowrap">' + fmtDate(r.resDate) + '</td>' +
+      '<td class="num">' + (pos ? pos : '—') + '</td>' +
+      '<td>' + statusPill(r.status) + '</td>' +
+      '<td class="nowrap small">' + (r.expiresAt ? new Date(r.expiresAt).toLocaleString('en-GB', { hour12: false }).replace(',', '') : '—') + '</td>' +
+      '<td class="nowrap">' +
+      (r.status === 'في الانتظار' ? '<button class="btn btn-ghost btn-sm" onclick="notifyReservation(' + r.id + ')"><svg><use href="#i-bell"/></svg>إشعار توفر</button> ' : '') +
+      ((r.status === 'في الانتظار' || r.status === 'متاح للاستلام') ? '<button class="btn btn-danger btn-sm" onclick="cancelReservation(' + r.id + ')"><svg><use href="#i-x"/></svg>إلغاء</button>' : '<span class="muted small">—</span>') +
+      '</td></tr>';
+  }).join('');
+
+  const bookOpts = state.books.map(b => {
+    const av = availableCopies(b.id).length, tot = bookCopies(b.id).length;
+    return '<option value="' + b.id + '">' + b.id + ' — ' + esc(b.title) + ' (' + '<bdi dir="ltr">' + av + '/' + tot + '</bdi>' + ' متاح)</option>';
+  }).join('');
+  const memOpts = state.members.map(m => '<option value="' + m.id + '">' + esc(m.name) + ' — ' + esc(m.id) + '</option>').join('');
+
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-clock"/></svg></span>الحجوزات</h1>' +
+    '<div class="sub">' + active.length + ' حجزًا نشطًا — مدة الحجز 48 ساعة من لحظة الإشعار ثم يُلغى تلقائيًا</div></div></div>' +
+    '<div class="card"><div class="card-head"><h3><svg><use href="#i-plus"/></svg>حجز كتاب مستعار</h3></div><div class="card-body">' +
+    '<div class="inline-form"><div class="field"><label>العضو</label><select id="res-member">' + memOpts + '</select></div>' +
+    '<div class="field" style="min-width:280px"><label>الكتاب</label><select id="res-book">' + bookOpts + '</select></div>' +
+    '<button class="btn btn-primary" onclick="addReservation()"><svg><use href="#i-plus"/></svg>تسجيل الحجز</button>' +
+    '<span class="small muted">لا يمكن حجز كتاب متاح بالكامل — الحجز للكتب المستعارة فقط</span></div></div></div>' +
+    '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-clock"/></svg>قوائم الانتظار</h3><div class="spacer"></div>' +
+    '<span class="small muted">الترتيب حسب تاريخ الحجز</span></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>الكتاب</th><th>العضو</th><th>تاريخ الحجز</th><th>الترتيب</th><th>الحالة</th><th>ينتهي في</th><th>إجراءات</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr class="empty"><td colspan="7">لا توجد حجوزات</td></tr>') + '</tbody></table></div></div>';
+}
+function addReservation() {
+  const mid = document.getElementById('res-member').value;
+  const bid = Number(document.getElementById('res-book').value);
+  const m = memberById(mid);
+  if (memberStatus(m) !== 'نشط') { toast('لا يمكن الحجز — ' + suspendReason(m), 'err'); return; }
+  if (state.reservations.some(r => r.bookId === bid && r.memberId === mid && (r.status === 'في الانتظار' || r.status === 'متاح للاستلام'))) {
+    toast('هذا العضو لديه حجز نشط على الكتاب نفسه', 'err'); return;
+  }
+  if (availableCopies(bid).length > 0 && resQueue(bid).length === 0) {
+    toast('الكتاب متاح الآن — يمكن إعارته مباشرة بدل الحجز', 'warn');
+  }
+  state.seq.res++;
+  state.reservations.push({ id: state.seq.res, bookId: bid, memberId: mid, resDate: todayISO(), status: 'في الانتظار', notifiedAt: null, expiresAt: null, copyId: null });
+  log('حجز كتاب رقم ' + bid + ' للعضو ' + mid);
+  save(); render(); toast('تم تسجيل الحجز في قائمة الانتظار');
+}
+function notifyReservation(rid) {
+  const r = byId(state.reservations, rid);
+  const q = resQueue(r.bookId);
+  if (q[0] && q[0].id !== r.id) { toast('لا يمكن إشعار هذا العضو قبل من يسبقه في قائمة الانتظار', 'err'); return; }
+  const c = availableCopies(r.bookId)[0];
+  if (!c) { toast('لا توجد نسخة متاحة الآن لإشعار العضو — سيُشعر تلقائيًا عند الإرجاع', 'warn'); return; }
+  r.status = 'متاح للاستلام';
+  r.notifiedAt = new Date().toISOString();
+  r.expiresAt = new Date(Date.now() + RULES.resHours * 3600000).toISOString();
+  r.copyId = c.id;
+  c.status = 'محجوزة';
+  log('إشعار توفر الكتاب للعضو ' + r.memberId);
+  save(); render();
+  toast('تم إشعار العضو — النسخة ' + c.barcode + ' محجوزة له 48 ساعة');
+}
+function cancelReservation(rid) {
+  const r = byId(state.reservations, rid);
+  const c = r.copyId ? copyById(r.copyId) : null;
+  if (c && c.status === 'محجوزة' && !loanOfCopy(c.id)) c.status = 'متاحة';
+  r.status = 'ملغى';
+  log('إلغاء حجز رقم ' + rid);
+  save(); render(); toast('تم إلغاء الحجز');
+}
+/* ============================================================
+   التقارير
+   ============================================================ */
+let currentUser = { name: 'سارة محمود', role: 'موظف إعارة' };
+let reportPeriod = 7;
+let currentReport = { name: '', headers: [], rows: [] };
+
+function log(act) {
+  const d = new Date();
+  state.audit.unshift({
+    t: todayISO() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'),
+    user: currentUser.name, act: act
+  });
+  if (state.audit.length > 80) state.audit.pop();
+}
+
+const REPORTS = [
+  { code: 'late', name: 'تقرير المتأخرين عن الإرجاع', icon: 'i-clock' },
+  { code: 'inventory', name: 'تقرير المخزون', icon: 'i-book' },
+  { code: 'daily', name: 'تقرير الإعارة اليومي', icon: 'i-swap' },
+  { code: 'fines', name: 'تقرير الغرامات', icon: 'i-coin' },
+  { code: 'members', name: 'تقرير الأعضاء', icon: 'i-user' },
+  { code: 'reservations', name: 'تقرير الحجوزات', icon: 'i-chart' }
+];
+
+function viewReports(code) {
+  const menu = REPORTS.map(r => '<button class="' + (r.code === code ? 'active' : '') + '" onclick="navigate(\'#reports/' + r.code + '\')">' +
+    '<svg><use href="#' + r.icon + '"/></svg>' + r.name + '</button>').join('');
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-chart"/></svg></span>التقارير</h1>' +
+    '<div class="sub">كل تقرير يحمل تاريخ إصداره واسم من أصدره وعدد سجلاته — ويمكن طباعته أو تصديره إلى إكسل</div></div></div>' +
+    '<div class="report-layout"><div class="report-menu">' + menu + '</div><div id="report-area">' + buildReport(code) + '</div></div>';
+}
+function buildReport(code) {
+  if (code === 'inventory') return reportInventory();
+  if (code === 'daily') return reportDaily();
+  if (code === 'fines') return reportFines();
+  if (code === 'members') return reportMembers();
+  if (code === 'reservations') return reportReservations();
+  return reportLate();
+}
+function sheetWrap(o) {
+  return '<div class="report-sheet">' +
+    '<div class="report-head"><div class="logo"><svg><use href="#i-book"/></svg></div>' +
+    '<div class="rh-main"><div class="org">مكتبة الكلية — نظام إدارة المكتبات</div><div class="rname">' + o.title + '</div></div>' +
+    '<div class="no-print" style="display:flex;gap:7px;flex-wrap:wrap">' +
+    '<button class="btn btn-ghost btn-sm" onclick="window.print()"><svg><use href="#i-print"/></svg>طباعة</button>' +
+    '<button class="btn btn-ghost btn-sm" onclick="exportCsv()"><svg><use href="#i-download"/></svg>تصدير إكسل</button></div></div>' +
+    '<div class="report-meta"><span>تاريخ الإصدار: <b>' + fmtDate(todayISO()) + '</b></span>' +
+    '<span>أصدره: <b>' + esc(currentUser.name) + ' (' + esc(currentUser.role) + ')</b></span>' +
+    '<span>' + o.meta + '</span></div>' +
+    o.body +
+    '<div class="report-totals">' + o.totals + '</div>' +
+    '<div class="report-foot"><span>عدد السجلات: <b>' + o.rowsCount + '</b></span><span>الصفحة 1 من 1</span>' +
+    '<span class="sig">توقيع مدير المكتبة: ................</span></div></div>';
+}
+function reportLate() {
+  const rows = openLoans().filter(isOverdue).sort((a, b) => overdueDays(b) - overdueDays(a));
+  const headers = ['العضو', 'رقم العضوية', 'الكتاب', 'باركود النسخة', 'تاريخ الاستحقاق', 'أيام التأخير', 'الغرامة المستحقة'];
+  const data = rows.map(l => {
+    const m = memberById(l.memberId) || {}; const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    return [m.name || '—', m.id || '—', b.title || '—', c.barcode || '—', fmtDate(l.dueDate), overdueDays(l), money(accruingFine(l))];
+  });
+  currentReport = { name: 'تقرير المتأخرين', headers, rows: data.map(r => r.map(String)) };
+  const total = rows.reduce((s, l) => s + accruingFine(l), 0);
+  const body = '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    (data.length ? data.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 0 || i === 2 ? '' : ' class="nowrap' + (i > 4 ? ' num' : '') + '"') + '>' +
+      (i === 5 && Number(r[5]) > 30 ? '<span class="pill danger">' + c + '</span>' : c) + '</td>').join('') + '</tr>').join('')
+      : '<tr class="empty"><td colspan="7">لا توجد إعارات متأخرة حاليًا</td></tr>') +
+    '</tbody></table></div>';
+  return sheetWrap({
+    title: 'تقرير المتأخرين عن الإرجاع',
+    meta: 'الفترة: حتى تاريخ اليوم — تقرير استثنائي',
+    body,
+    totals: '<span>إجمالي المتأخرين: <b>' + rows.length + '</b></span><span>إجمالي الغرامات المستحقة: <b>' + money(total) + '</b></span>',
+    rowsCount: rows.length
+  });
+}
+function reportInventory() {
+  const headers = ['#', 'العنوان', 'المؤلف', 'التصنيف', 'الرف', 'إجمالي النسخ', 'متاحة', 'معارة', 'محجوزة', 'تالفة/مفقودة'];
+  const data = state.books.map(b => {
+    const cs = bookCopies(b.id);
+    const n = s => cs.filter(c => c.status === s).length;
+    return [b.id, b.title, bookAuthorNames(b), catName(b.categoryId), b.shelf, cs.length, n('متاحة'), n('معارة'), n('محجوزة'), n('تالفة') + n('مفقودة')];
+  });
+  currentReport = { name: 'تقرير المخزون', headers, rows: data.map(r => r.map(String)) };
+  const tot = state.copies.length;
+  const av = state.copies.filter(c => c.status === 'متاحة').length;
+  const body = '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    data.map(r => '<tr>' + r.map((c, i) => '<td' + (i > 4 ? ' class="num"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>';
+  return sheetWrap({
+    title: 'تقرير المخزون',
+    meta: 'المعيار: كل العناوين المسجلة — حتى تاريخ اليوم',
+    body,
+    totals: '<span>عدد العناوين: <b>' + state.books.length + '</b></span><span>إجمالي النسخ: <b>' + tot + '</b></span><span>النسخ المتاحة: <b>' + av + '</b></span>',
+    rowsCount: data.length
+  });
+}
+function reportDaily() {
+  const from = addDays(todayISO(), -reportPeriod);
+  const loans = state.loans.filter(l => l.loanDate >= from);
+  const returns = state.loans.filter(l => l.returnDate && l.returnDate >= from);
+  const headers = ['نوع العملية', 'التاريخ', 'العضو', 'الكتاب', 'باركود النسخة', 'الموظف'];
+  const data = [];
+  loans.forEach(l => {
+    const m = memberById(l.memberId) || {}; const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    data.push(['إعارة', fmtDate(l.loanDate), m.name || '—', b.title || '—', c.barcode || '—', 'سارة محمود']);
+  });
+  returns.forEach(l => {
+    const m = memberById(l.memberId) || {}; const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    data.push(['إرجاع', fmtDate(l.returnDate), m.name || '—', b.title || '—', c.barcode || '—', 'سارة محمود']);
+  });
+  data.sort((a, b) => (a[1] < b[1] ? 1 : -1));
+  currentReport = { name: 'تقرير الإعارة اليومي', headers, rows: data.map(r => r.map(String)) };
+  const body = '<div class="flex no-print" style="margin-bottom:11px;align-items:center;gap:9px"><span class="small muted">الفترة:</span>' +
+    '<select onchange="setReportPeriod(this.value)" style="border:1px solid #cfdae1;border-radius:8px;padding:6px 9px">' +
+    '<option value="0"' + (reportPeriod === 0 ? ' selected' : '') + '>اليوم</option>' +
+    '<option value="7"' + (reportPeriod === 7 ? ' selected' : '') + '>آخر 7 أيام</option>' +
+    '<option value="30"' + (reportPeriod === 30 ? ' selected' : '') + '>آخر 30 يومًا</option></select></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    (data.length ? data.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 0 ? '' : '') + '>' + (i === 0 ? statusPill(c) : esc(c)) + '</td>').join('') + '</tr>').join('')
+      : '<tr class="empty"><td colspan="6">لا توجد عمليات في هذه الفترة</td></tr>') + '</tbody></table></div>';
+  return sheetWrap({
+    title: 'تقرير الإعارة اليومي',
+    meta: 'الفترة: من <b>' + fmtDate(from) + '</b> إلى <b>' + fmtDate(todayISO()) + '</b>',
+    body,
+    totals: '<span>عدد الإعارات: <b>' + loans.length + '</b></span><span>عدد الإرجاعات: <b>' + returns.length + '</b></span>',
+    rowsCount: data.length
+  });
+}
+function setReportPeriod(v) { reportPeriod = Number(v); render(); }
+function reportFines() {
+  const headers = ['رقم الغرامة', 'العضو', 'رقم العضوية', 'الكتاب', 'السبب', 'المبلغ', 'الحالة', 'تاريخ السداد'];
+  const data = state.fines.map(f => {
+    const l = byId(state.loans, f.loanId) || {}; const m = memberById(l.memberId) || {};
+    const c = copyById(l.copyId) || {}; const b = bookById(c.bookId) || {};
+    return [f.id, m.name || '—', m.id || '—', b.title || '—', f.reason, money(f.amount), f.payStatus, f.payDate ? fmtDate(f.payDate) : '—'];
+  });
+  currentReport = { name: 'تقرير الغرامات', headers, rows: data.map(r => r.map(String)) };
+  const body = '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    (data.length ? data.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 5 ? ' class="num"' : i === 6 ? '' : '') + '>' +
+      (i === 6 ? statusPill(c) : esc(c)) + '</td>').join('') + '</tr>').join('')
+      : '<tr class="empty"><td colspan="8">لا توجد غرامات مسجلة</td></tr>') + '</tbody></table></div>';
+  return sheetWrap({
+    title: 'تقرير الغرامات',
+    meta: 'المعيار: كل الغرامات المسجلة (مسددة وغير مسددة)',
+    body,
+    totals: '<span>إجمالي الغرامات: <b>' + money(unpaidFinesTotal() + paidFinesTotal()) + '</b></span>' +
+      '<span>محصلة: <b>' + money(paidFinesTotal()) + '</b></span><span>غير مسددة: <b>' + money(unpaidFinesTotal()) + '</b></span>',
+    rowsCount: data.length
+  });
+}
+function reportMembers() {
+  const headers = ['النوع', 'الحد الأقصى للإعارة', 'عدد الأعضاء', 'الكتب المستعارة', 'غرامات غير مسددة'];
+  const data = MEMBER_TYPES.map(t => {
+    const ms = state.members.filter(m => m.type === t);
+    const loans = ms.reduce((s, m) => s + memberLoans(m.id).length, 0);
+    const fines = ms.reduce((s, m) => s + memberUnpaid(m.id), 0);
+    return [t, RULES.maxLoans[t], ms.length, loans, money(fines)];
+  });
+  currentReport = { name: 'تقرير الأعضاء', headers, rows: data.map(r => r.map(String)) };
+  const byStatus = ['نشط', 'موقوف', 'منتهٍ'].map(s => s + ': ' + state.members.filter(m => memberStatus(m) === s).length).join(' — ');
+  const body = '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    data.map(r => '<tr>' + r.map((c, i) => '<td' + (i > 0 ? ' class="num"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table></div>' +
+    '<div class="alert info" style="margin:12px 0 0"><svg><use href="#i-info"/></svg><div>حالات العضوية: ' + byStatus + '</div></div>';
+  return sheetWrap({
+    title: 'تقرير الأعضاء',
+    meta: 'المعيار: كل الأعضاء المسجلين',
+    body,
+    totals: '<span>إجمالي الأعضاء: <b>' + state.members.length + '</b></span><span>أعضاء نشطون: <b>' + state.members.filter(m => memberStatus(m) === 'نشط').length + '</b></span>',
+    rowsCount: data.length
+  });
+}
+function reportReservations() {
+  const headers = ['الكتاب', 'العضو', 'تاريخ الحجز', 'الترتيب', 'الحالة', 'ينتهي في'];
+  const rows = state.reservations.slice().sort((a, b) => (a.resDate > b.resDate ? 1 : -1));
+  const data = rows.map(r => {
+    const b = bookById(r.bookId) || {}; const m = memberById(r.memberId) || {};
+    const q = resQueue(r.bookId); const pos = q.findIndex(x => x.id === r.id) + 1;
+    return [b.title || '—', m.name || '—', fmtDate(r.resDate), pos || '—', r.status,
+      r.expiresAt ? new Date(r.expiresAt).toLocaleString('en-GB', { hour12: false }).replace(',', '') : '—'];
+  });
+  currentReport = { name: 'تقرير الحجوزات', headers, rows: data.map(r => r.map(String)) };
+  const body = '<div class="table-wrap"><table class="tbl"><thead><tr>' + headers.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+    (data.length ? data.map(r => '<tr>' + r.map((c, i) => '<td' + (i === 4 ? '' : '') + '>' + (i === 4 ? statusPill(c) : esc(c)) + '</td>').join('') + '</tr>').join('')
+      : '<tr class="empty"><td colspan="6">لا توجد حجوزات</td></tr>') + '</tbody></table></div>';
+  return sheetWrap({
+    title: 'تقرير الحجوزات',
+    meta: 'المعيار: كل الحجوزات المسجلة وقوائم الانتظار',
+    body,
+    totals: '<span>حجوزات نشطة: <b>' + state.reservations.filter(r => r.status === 'في الانتظار' || r.status === 'متاح للاستلام').length + '</b></span>' +
+      '<span>إجمالي الحجوزات: <b>' + state.reservations.length + '</b></span>',
+    rowsCount: data.length
+  });
+}
+function exportCsv() {
+  const r = currentReport;
+  if (!r.rows.length) { toast('لا توجد بيانات لتصديرها', 'warn'); return; }
+  const csv = '\uFEFF' + [r.headers.join(','), ...r.rows.map(row => row.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(','))].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = r.name.replace(/\s+/g, '-') + '-' + todayISO() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('تم تصدير ' + r.name + ' إلى ملف إكسل (CSV)');
+}
+
+/* ============================================================
+   المستخدمون والإعدادات
+   ============================================================ */
+function viewSettings() {
+  const users = state.users.map(u => '<tr><td class="t-main">' + esc(u.name) + '</td><td>' + esc(u.role) + '</td>' +
+    '<td>' + statusPill(u.status) + '</td><td class="nowrap">' + fmtDate(u.lastLogin) + '</td>' +
+    '<td class="nowrap"><button class="btn btn-ghost btn-sm" onclick="toggleUser(' + u.id + ')">' + (u.status === 'نشط' ? 'تعطيل' : 'تفعيل') + '</button></td></tr>').join('');
+  const rules = [
+    ['مدة الإعارة', '14 يومًا من تاريخ الإعارة لكل نسخة ولكل نوع عضوية'],
+    ['الغرامة', '5 جنيهات عن كل يوم تأخير بعد تاريخ الاستحقاق، ولا تُحسب عن يوم الإرجاع'],
+    ['الحد الأقصى للكتب', 'طالب 3 — هيئة تدريس 10 — موظف 2 — خارجي 1'],
+    ['التجديد', 'مرة واحدة فقط لمدة 7 أيام، وبشرط ألا يكون على الكتاب حجز'],
+    ['مدة الحجز', '48 ساعة من لحظة الإشعار ثم يُلغى تلقائيًا'],
+    ['إيقاف العضوية', 'تلقائيًا عند تجاوز الغرامات 100 ج.م أو التأخير أكثر من 30 يومًا'],
+    ['الباركود', 'باركود مستقل لكل نسخة مادية بصيغة CP-000000 ولا يتكرر بين نسختين']
+  ];
+  const audit = state.audit.slice(0, 14).map(a => '<tr><td class="nowrap mono small"><span dir="ltr">' + esc(a.t) + '</span></td><td class="nowrap">' + esc(a.user) + '</td><td>' +
+    esc(a.act).replace(/(CP-\d{6}|20\d{2}-\d{4})/g, '<bdi dir="ltr">$1</bdi>') + '</td></tr>').join('');
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-gear"/></svg></span>المستخدمون والإعدادات</h1>' +
+    '<div class="sub">الأدوار والصلاحيات وقيم القوائم وقواعد العمل المعتمدة في المكتبة</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="resetData()"><svg><use href="#i-refresh"/></svg>إعادة تعيين البيانات</button>' +
+    '<button class="btn btn-primary" onclick="openUserForm()"><svg><use href="#i-plus"/></svg>مستخدم جديد</button></div></div>' +
+    '<div class="card"><div class="card-head"><h3><svg><use href="#i-user"/></svg>مستخدمو النظام والصلاحيات</h3></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>الاسم</th><th>الدور</th><th>الحالة</th><th>آخر دخول</th><th>إجراء</th></tr></thead><tbody>' + users + '</tbody></table></div></div>' +
+    '<div class="grid2 mt16"><div class="card"><div class="card-head"><h3><svg><use href="#i-info"/></svg>قواعد العمل الثابتة</h3></div><div class="card-body">' +
+    '<table class="tbl"><tbody>' + rules.map(r => '<tr><td style="width:140px;font-weight:700;color:#33505c">' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</tbody></table>' +
+    '</div></div>' +
+    '<div><div class="card"><div class="card-head"><h3><svg><use href="#i-book"/></svg>قيم القوائم</h3></div><div class="card-body">' +
+    '<div class="section-title">التصنيفات</div><div class="flex flex-wrap">' + state.categories.map(c => '<span class="pill info">' + esc(c.name) + '</span>').join(' ') + '</div>' +
+    '<div class="section-title mt16">الناشرون</div><div class="flex flex-wrap">' + state.publishers.map(p => '<span class="pill muted">' + esc(p.name) + '</span>').join(' ') + '</div>' +
+    '<div class="section-title mt16">أنواع العضوية</div><div class="flex flex-wrap">' + MEMBER_TYPES.map(t => '<span class="pill gold">' + t + ' (' + RULES.maxLoans[t] + ')</span>').join(' ') + '</div>' +
+    '</div></div>' +
+    '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-list"/></svg>سجل العمليات (AUDIT_LOG)</h3></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th></tr></thead><tbody>' + (audit || '<tr class="empty"><td colspan="3">لا توجد عمليات</td></tr>') + '</tbody></table></div></div>' +
+    '</div></div>';
+}
+function toggleUser(id) {
+  const u = byId(state.users, id);
+  u.status = u.status === 'نشط' ? 'معطل' : 'نشط';
+  save(); render(); toast('تم ' + (u.status === 'نشط' ? 'تفعيل' : 'تعطيل') + ' المستخدم ' + u.name);
+}
+function openUserForm() {
+  openModal('إضافة مستخدم نظام',
+    '<div class="form-grid"><div class="field"><label>الاسم <span class="req">*</span></label><input id="u-name"><div class="err">هذا الحقل مطلوب</div></div>' +
+    '<div class="field"><label>الدور <span class="req">*</span></label><select id="u-role"><option>موظف إعارة</option><option>موظف فهرسة</option><option>مدير المكتبة</option><option>مسؤول النظام</option></select></div>' +
+    '<div class="field"><label>كلمة المرور <span class="req">*</span></label><input id="u-pass" type="password"><div class="err">كلمة المرور 8 أحرف على الأقل</div></div>' +
+    '<div class="field"><label>تأكيد كلمة المرور <span class="req">*</span></label><input id="u-pass2" type="password"><div class="err">الكلمتان غير متطابقتين</div></div></div>',
+    '<button class="btn btn-primary" onclick="saveUser()"><svg><use href="#i-save"/></svg>حفظ</button><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'wide');
+}
+function saveUser() {
+  const n = document.getElementById('u-name').value.trim();
+  const p = document.getElementById('u-pass').value, p2 = document.getElementById('u-pass2').value;
+  const role = document.getElementById('u-role').value;
+  let ok = true;
+  const m1 = document.getElementById('u-name').closest('.field');
+  m1.classList.toggle('invalid', !n); if (!n) ok = false;
+  const m2 = document.getElementById('u-pass').closest('.field');
+  m2.classList.toggle('invalid', p.length < 8); if (p.length < 8) ok = false;
+  const m3 = document.getElementById('u-pass2').closest('.field');
+  m3.classList.toggle('invalid', p !== p2); if (p !== p2) ok = false;
+  if (!ok) { toast('راجع الحقول المطلوبة قبل الحفظ', 'err'); return; }
+  const id = Math.max.apply(null, state.users.map(u => u.id)) + 1;
+  state.users.push({ id, name: n, role, status: 'نشط', lastLogin: todayISO() });
+  log('إضافة مستخدم نظام: ' + n + ' (' + role + ')');
+  save(); closeModal(); render(); toast('تمت إضافة المستخدم ' + n);
+}
+
+/* ============================================================
+   البحث
+   ============================================================ */
+let SEARCH = { q: '', title: '', author: '', isbn: '', cat: '', avail: false };
+
+function runQuickSearch() {
+  const q = document.getElementById('quick-search').value.trim();
+  SEARCH = { q, title: '', author: '', isbn: '', cat: '', avail: false };
+  navigate('#search');
+}
+function openAdvancedSearch() {
+  openModal('بحث متقدم',
+    '<div class="form-grid">' +
+    '<div class="field"><label>عنوان الكتاب</label><input id="a-title" value="' + esc(SEARCH.title) + '"></div>' +
+    '<div class="field"><label>المؤلف</label><input id="a-author" value="' + esc(SEARCH.author) + '"></div>' +
+    '<div class="field"><label>ISBN</label><input id="a-isbn" value="' + esc(SEARCH.isbn) + '"></div>' +
+    '<div class="field"><label>التصنيف</label><select id="a-cat"><option value="">كل التصنيفات</option>' +
+    state.categories.map(c => '<option value="' + c.id + '"' + (String(SEARCH.cat) === String(c.id) ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field full"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="a-avail" style="width:auto"' + (SEARCH.avail ? ' checked' : '') + '> الكتب المتاحة للإعارة فقط</label></div>' +
+    '</div>',
+    '<button class="btn btn-primary" onclick="applyAdvancedSearch()"><svg><use href="#i-search"/></svg>بحث</button>' +
+    '<button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>', 'wide');
+}
+function applyAdvancedSearch() {
+  SEARCH = {
+    q: '', title: document.getElementById('a-title').value.trim(),
+    author: document.getElementById('a-author').value.trim(),
+    isbn: document.getElementById('a-isbn').value.trim(),
+    cat: document.getElementById('a-cat').value, avail: document.getElementById('a-avail').checked
+  };
+  closeModal(); navigate('#search');
+}
+function viewSearch() {
+  const s = SEARCH;
+  const q = (s.q || '').toLowerCase();
+  const books = state.books.filter(b => {
+    const copies = bookCopies(b.id).map(c => c.barcode).join(' ');
+    const hay = (b.title + ' ' + (b.subtitle || '') + ' ' + bookAuthorNames(b) + ' ' + b.isbn + ' ' + catName(b.categoryId) + ' ' + copies).toLowerCase();
+    const okQ = !q || hay.includes(q);
+    const okT = !s.title || b.title.toLowerCase().includes(s.title.toLowerCase());
+    const okA = !s.author || bookAuthorNames(b).toLowerCase().includes(s.author.toLowerCase());
+    const okI = !s.isbn || b.isbn.includes(s.isbn);
+    const okC = !s.cat || String(b.categoryId) === String(s.cat);
+    const okAv = !s.avail || availableCopies(b.id).length > 0;
+    return okQ && okT && okA && okI && okC && okAv;
+  });
+  const members = state.members.filter(m => {
+    if (!q) return false;
+    return (m.name + ' ' + m.id + ' ' + m.phone).toLowerCase().includes(q);
+  });
+  const qLabel = s.q || [s.title, s.author, s.isbn, s.cat ? catName(Number(s.cat)) : ''].filter(Boolean).join(' — ') || 'كل الكتب';
+
+  const bookRows = books.map(b => {
+    const av = availableCopies(b.id).length, tot = bookCopies(b.id).length;
+    return '<tr class="clickable" onclick="navigate(\'#book/' + b.id + '\')"><td class="t-main">' + esc(b.title) + '<div class="t-sub">' + esc(bookAuthorNames(b)) + ' — ' + esc(catName(b.categoryId)) + '</div></td>' +
+      '<td class="mono nowrap">' + esc(b.isbn) + '</td><td class="mono">' + esc(b.shelf) + '</td>' +
+      '<td class="num">' + ratio(av, tot) + '</td><td>' + (av ? statusPill('متاحة') : '<span class="pill muted">كل النسخ معارة</span>') + '</td>' +
+      '<td class="nowrap">' + (av ? '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();loanBook(' + b.id + ')"><svg><use href="#i-swap"/></svg>إعارة</button>' : '') + '</td></tr>';
+  }).join('');
+
+  const memRows = members.map(m => '<tr class="clickable" onclick="navigate(\'#member/' + m.id + '\')"><td class="mono">' + esc(m.id) + '</td><td>' + esc(m.name) + '</td><td>' + esc(m.type) + '</td><td>' + statusPill(memberStatus(m)) + '</td></tr>').join('');
+
+  return '<div class="page-head"><div class="titles"><h1><span class="ico-badge"><svg><use href="#i-search"/></svg></span>نتائج البحث</h1>' +
+    '<div class="sub">البحث عن: ' + esc(qLabel) + ' — ' + books.length + ' عنوانًا' + (members.length ? ' و' + members.length + ' عضوًا' : '') + '</div></div>' +
+    '<div class="head-actions"><button class="btn btn-ghost" onclick="openAdvancedSearch()"><svg><use href="#i-search"/></svg>بحث متقدم</button></div></div>' +
+    '<div class="card"><div class="card-head"><h3><svg><use href="#i-book"/></svg>الكتب</h3></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>العنوان والمؤلف</th><th>ISBN</th><th>الرف</th><th>متاح / كلي</th><th>الحالة</th><th></th></tr></thead>' +
+    '<tbody>' + (bookRows || '<tr class="empty"><td colspan="6">لا توجد كتب مطابقة</td></tr>') + '</tbody></table></div></div>' +
+    (members.length ? '<div class="card mt16"><div class="card-head"><h3><svg><use href="#i-user"/></svg>الأعضاء</h3></div>' +
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>رقم العضوية</th><th>الاسم</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>' + memRows + '</tbody></table></div></div>' : '');
+}
+
+/* ============================================================
+   الدخول والخروج
+   ============================================================ */
+function setUser(u) {
+  currentUser = { name: u.name, role: u.role };
+  document.getElementById('user-name').textContent = u.name;
+  document.getElementById('user-role').textContent = u.role;
+  document.getElementById('user-ava').textContent = u.name.replace(/^د\.\s*/, '').charAt(0);
+}
+function logout() {
+  const sel = document.getElementById('login-user');
+  sel.innerHTML = state.users.filter(u => u.status === 'نشط').map(u => '<option value="' + u.id + '">' + esc(u.name) + ' — ' + esc(u.role) + '</option>').join('');
+  document.getElementById('login-screen').classList.add('open');
+}
+function doLogin() {
+  const id = Number(document.getElementById('login-user').value);
+  const u = byId(state.users, id);
+  if (!u) { toast('اختر مستخدمًا', 'err'); return; }
+  u.lastLogin = todayISO();
+  setUser(u); save();
+  document.getElementById('login-screen').classList.remove('open');
+  toast('مرحبًا ' + u.name);
+}
+
+/* ============================================================
+   التشغيل
+   ============================================================ */
+document.addEventListener('keydown', e => {
+  if (e.key === 'F2') { e.preventDefault(); navigate('#members'); }
+  else if (e.key === 'F3') { e.preventDefault(); navigate('#catalog'); }
+  else if (e.key === 'F4') { e.preventDefault(); navigate('#circulation'); }
+  else if (e.key === 'F5') { e.preventDefault(); navigate('#fines'); }
+  else if (e.key === 'F6') { e.preventDefault(); navigate('#reservations'); }
+  else if (e.key === 'F7') { e.preventDefault(); navigate('#reports'); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+    e.preventDefault(); const el = document.getElementById('quick-search'); if (el) el.focus();
+  }
+});
+document.getElementById('quick-search').addEventListener('keydown', e => { if (e.key === 'Enter') runQuickSearch(); });
+
+(function init() {
+  setUser(state.users[0]);
+  document.getElementById('login-user').innerHTML = state.users.filter(u => u.status === 'نشط')
+    .map(u => '<option value="' + u.id + '">' + esc(u.name) + ' — ' + esc(u.role) + '</option>').join('');
+  if (!location.hash) { try { history.replaceState(null, '', '#/'); } catch (e) { } }
+  render();
+  refreshStrip();
+})();
+</script>
+</body>
+</html>
